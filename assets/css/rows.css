@@ -1,0 +1,28 @@
+/* Food ed Esperienze: testo e tre video uguali. In Esperienze il testo passa a destra. */
+.row{position:relative;overflow:hidden;min-height:100svh;display:grid;grid-template-columns:minmax(17rem,.36fr) minmax(0,1fr);gap:clamp(2rem,3.4vw,4rem);align-items:end;align-content:center;padding:calc(var(--head) + 1.5rem) var(--pad) 3.5rem;background:linear-gradient(125deg,#fffdfb,var(--cream) 45%,var(--blush))}
+.row::before,.row::after{content:"";position:absolute;border-radius:50%;pointer-events:none}
+.row::before{width:62vw;height:62vw;right:-16vw;top:-14vw;background:rgb(217 163 166/.2)}.row::after{width:40vw;height:40vw;right:-9vw;bottom:-18vw;background:rgb(161 58 80/.12)}
+.row>*{position:relative;z-index:1}
+.row__text{align-self:center}
+.row h2{font-size:clamp(3rem,5.6vw,6rem)}.row h2 .hand{display:block;width:max-content;max-width:100%;margin-top:.12em;font-size:.66em;color:var(--bordeaux)}
+.row__text p{margin-top:1.5rem;max-width:26rem;font-size:clamp(1.125rem,1.4vw,1.375rem);line-height:1.5}.row__text .btn{margin-top:2rem;white-space:normal;text-align:center}
+.row__list{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(1rem,1.7vw,1.75rem);width:100%;max-width:calc(62svh*.5625*3 + 3.5rem);justify-self:end;align-items:start}
+.row__vid{position:relative;aspect-ratio:9/16;border-radius:20px;overflow:hidden;background:var(--wine)}
+.row__open{position:absolute;inset:0;width:100%;height:100%;cursor:zoom-in}.row__open>*{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.row__open video,.row__open iframe{opacity:0;border:0;pointer-events:none}.row__vid.playing video,.row__vid.playing iframe{opacity:1}
+.row__open iframe{inset:auto;left:0;top:-20%;width:100%;height:140%}.row__open:focus-visible{outline-color:var(--milk);outline-offset:-6px;border-radius:20px}
+.row__snd{position:absolute;right:.75rem;bottom:.75rem;width:2.75rem;height:2.75rem;display:grid;place-items:center;border-radius:50%;color:var(--milk);background:rgb(58 11 24/.38)}
+.row__snd:hover{background:rgb(58 11 24/.6)}.row__snd[aria-pressed=true]{color:var(--bordeaux);background:rgb(255 250 246/.86)}
+.row__snd svg{width:1.4rem;height:1.4rem}.row__snd[aria-pressed=true] .x,.row__snd[aria-pressed=false] .w{display:none}
+.row__list h3{margin-top:1rem;min-height:2.1rem;font-size:clamp(1.5rem,1.9vw,2rem);line-height:1.05;letter-spacing:-.035em}.row__list p{margin-top:.25rem;font-size:1.0625rem;line-height:1.4;color:var(--berry)}
+.row__tag{position:absolute;right:0;top:0;padding:.6rem 1.1rem .7rem;border-radius:0 0 0 20px;background:linear-gradient(160deg,#962a42,var(--bordeaux));color:var(--milk);font-size:1.0625rem;line-height:1.2;letter-spacing:-.02em;pointer-events:none}
+.exp{background:linear-gradient(235deg,#fbe9e4,var(--rose) 60%,#e6b8b6)}
+.exp::before{right:auto;left:-18vw;background:rgb(161 58 80/.13)}.exp::after{right:auto;left:26vw;bottom:-24vw;background:rgb(255 250 246/.3)}
+@media (min-width:961px){.exp{grid-template-columns:minmax(0,1fr) minmax(17.5rem,.36fr)}.exp .row__text{order:2}.exp h2{font-size:clamp(2.75rem,4.15vw,5rem)}.exp .row__list{justify-self:start}}
+@media (max-width:960px){.row{grid-template-columns:minmax(0,1fr);align-items:start;gap:2.75rem;padding-bottom:4.5rem}.row__list{justify-self:start;max-width:46rem}}
+@media (max-width:640px){
+  .row{gap:2.25rem;padding-bottom:4rem}.row__list{grid-template-columns:1fr 1fr;gap:2rem 1rem}.row__vid{border-radius:16px}
+  .row__list li:last-child{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;column-gap:1rem}.row__list li:last-child .row__vid{grid-row:1/3}.row__list li:last-child h3{margin:0;align-self:end}.row__list li:last-child p{align-self:start}.food .row__list li:last-child h3{grid-row:1/3;align-self:center}
+  /* Esperienze su telefono: i tre video si scorrono di lato */
+  .exp .row__list{display:flex;gap:.9rem;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:var(--pad);width:auto;max-width:none;margin-inline:calc(var(--pad)*-1);padding-inline:var(--pad);scrollbar-width:none}.exp .row__list li{display:block;flex:0 0 62vw;scroll-snap-align:start}
+}
