@@ -6,17 +6,18 @@
   /* Scelte del visitatore: animazioni e audio. Senza una scelta vale l'impostazione del dispositivo. */
   const less = matchMedia("(prefers-reduced-motion: reduce)"), read = (k) => { try { return localStorage.getItem(k); } catch { return null; } }, keep = (k, v) => { try { localStorage.setItem(k, v); } catch { /* memoria non disponibile */ } };
   let motion = read("dalvi-motion"), sound = read("dalvi-sound"); const calm = { get matches() { return motion ? motion === "off" : less.matches; } };
+  if (sound === "off" && !calm.matches) sound = null; // resto del vecchio "Continua senza audio": oggi audio e animazioni si spengono solo insieme
   window.SITE = { get mute() { return sound === "off"; }, setMotion, setSound, get lang() { return lang; }, t: (k) => TEXT[lang][k], base, calm, of: (k) => VIDEOS.filter((v) => v.p === k) };
-  /* Un solo pulsante in testata: versione semplice (senza musica e animazioni) o completa. */
-  const reduced = () => calm.matches || sound === "off";
+  /* Modalità semplice, nell'apertura e in basso a destra nel volo: versione semplice (senza musica e animazioni) o completa. */
+  const reduced = () => calm.matches;
   function choices() {
     root.classList.toggle("calm", calm.matches);
-    const s = document.querySelector(".simple"), k = reduced() ? "full" : "simple"; if (s) { s.innerHTML = "<span></span><span></span>"; s.firstChild.textContent = TEXT[lang][k]; s.lastChild.textContent = TEXT[lang][k + "S"]; s.title = TEXT[lang][k] + ", " + TEXT[lang][k + "X"]; s.setAttribute("aria-label", s.title); }
+    const k = reduced() ? "full" : "simple"; $$(".simple").forEach((s) => { s.innerHTML = "<span></span><span></span>"; s.firstChild.textContent = TEXT[lang][k]; s.lastChild.textContent = TEXT[lang][k + "S"]; s.title = TEXT[lang][k] + ", " + TEXT[lang][k + "X"]; s.setAttribute("aria-label", s.title); });
   }
   function setMotion(on) { motion = on ? "on" : "off"; keep("dalvi-motion", motion); choices(); document.dispatchEvent(new Event("site:motion")); setLang(lang); }
   function setSound(on) { sound = on ? "on" : "off"; keep("dalvi-sound", sound); choices(); SOUND.set(on); }
   less.addEventListener("change", () => { choices(); document.dispatchEvent(new Event("site:motion")); setLang(lang); });
-  const simple = document.querySelector(".simple"); if (simple) simple.addEventListener("click", () => { const full = reduced(); setSound(full); setMotion(full); });
+  $$(".simple").forEach((b) => b.addEventListener("click", () => { const full = reduced(); setSound(full); setMotion(full); }));
 
   function setLang(l) {
     lang = TEXT[l] ? l : "en"; root.lang = lang; document.title = TEXT[lang].title; document.querySelector("meta[name=description]").content = TEXT[lang].desc;
@@ -43,42 +44,32 @@
   const tone = () => { const e = tones.find((x) => { const r = x.getBoundingClientRect(); return r.top <= 38 && r.bottom > 38; }); top.dataset.tone = e ? e.dataset.tone : "light"; };
   addEventListener("scroll", tone, { passive: true }); document.addEventListener("site:tone", tone);
 
-  /* Scheda di un video, che gira muto e in loop finché è sullo schermo (go e stop). grid: copertina verticale nella pagina del luogo. */
-  SITE.card = (v, { grid = false } = {}) => {
-    const b = document.createElement("button"), wide = !grid && v.pw; b.type = "button"; b.className = "clip" + (wide ? " wide" : "");
-    const img = new Image(); img.alt = ""; img.src = base + "covers/" + v.yt + ".jpg"; if (grid) img.loading = "lazy";
-    const label = document.createElement("b"), city = v.c && CITIES.find((c) => c.k === v.c);
-    if (grid && city) { const s = document.createElement("small"); s.textContent = city[lang]; label.append(s); }
-    label.append(v[lang]); b.append(img, label); b.setAttribute("aria-label", `${SITE.t("watch")}: ${v[lang]}`);
-    if (v.file && !calm.matches) {
-      const m = document.createElement("video"); m.muted = m.loop = m.playsInline = true; m.preload = "none"; m.src = base + "clips/" + v.file + ".mp4"; img.after(m);
-      const go = () => m.play().then(() => b.classList.add("playing")).catch(() => {}), stop = () => { m.pause(); b.classList.remove("playing"); };
-      b.go = go; b.stop = stop;
-    } else if (!v.file && !calm.matches && window === window.top) { // solo online: video di YouTube muto sopra la copertina, visibile quando parte davvero
-      let f = null; const hear = (e) => { if (!f || e.source !== f.contentWindow) return; try { const d = JSON.parse(e.data); if (d.info && d.info.playerState === 1) setTimeout(() => b.classList.add("playing"), 350); } catch { /* altro messaggio */ } };
-      b.go = () => { if (f) return; f = document.createElement("iframe"); f.tabIndex = -1; f.setAttribute("aria-hidden", "true"); f.allow = "autoplay"; f.src = `https://www.youtube-nocookie.com/embed/${v.yt}?autoplay=1&mute=1&controls=0&loop=1&playlist=${v.yt}&playsinline=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`; f.onload = () => f && f.contentWindow.postMessage(JSON.stringify({ event: "listening", id: v.yt }), "*"); addEventListener("message", hear); img.after(f); };
-      b.stop = () => { if (f) f.remove(); f = null; removeEventListener("message", hear); b.classList.remove("playing"); };
-    }
-    b.addEventListener("click", () => { if (b.stop) b.stop(); document.dispatchEvent(new Event("site:play")); play(v, b); }); return b;
+  /* Un video in pagina, uguale ovunque: gira da solo, in loop e senza audio, finché è sullo schermo (go e stop). Non si apre mai a schermo intero.
+     Pulsante in basso = audio, uno alla volta: mentre si sente un video la musica del sito tace. Clic sul video = pausa o ripresa.
+     Modalità semplice: parte fermo, con il segno "play". */
+  const ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500V5.500L7.500 9.500z"/><path class="w" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/><path class="x" d="m16 9.500 5 5m0-5-5 5"/></svg>';
+  const reels = new Set(); let loud = null;
+  const hear = (r) => { if (r === loud) return; const was = loud; loud = r; if (was) was.sound(false); if (r) r.sound(true); if (!was !== !r) document.dispatchEvent(new CustomEvent("site:loud", { detail: !!r })); };
+  SITE.reel = (v, cls = "row__vid") => {
+    const box = document.createElement("div"), b = document.createElement("button"), s = document.createElement("button"), img = new Image(), m = document.createElement("video"); let seen = false, held = calm.matches;
+    box.className = cls + (v.wide ? " wide" : ""); b.type = s.type = "button"; b.className = "row__open"; s.className = "row__snd"; s.innerHTML = ICON; s.hidden = true; s.setAttribute("aria-pressed", "false");
+    img.alt = ""; img.width = v.wide ? 960 : 540; img.height = v.wide ? 540 : 960; img.loading = "lazy"; img.src = base + "covers/" + v.yt + (v.wide ? "-wide.jpg" : ".jpg"); m.muted = m.loop = m.playsInline = true; m.preload = "none"; m.src = base + "clips/" + v.file + ".mp4"; b.append(img, m); box.append(b, s);
+    m.addEventListener("playing", () => { box.classList.add("playing"); s.hidden = false; });
+    const sync = () => { box.classList.toggle("held", held); b.setAttribute("aria-label", `${SITE.t(held ? "play" : "pause")}: ${v[lang]}`); s.setAttribute("aria-label", `${SITE.t("fSnd")}: ${v[lang]}`); if (seen && !held && !document.hidden) m.play().catch(() => {}); else { if (loud === r) hear(null); m.pause(); } };
+    const r = { box, sync, sound(on) { if (on) m.currentTime = 0; m.muted = !on; s.setAttribute("aria-pressed", String(on)); }, motion() { held = calm.matches; sync(); } };
+    b.addEventListener("click", () => { held = !held; sync(); }); s.addEventListener("click", () => { const on = loud !== r; if (held) { held = false; sync(); } hear(on ? r : null); });
+    box.go = () => { seen = true; sync(); }; box.stop = () => { seen = false; sync(); }; reels.add(r); sync(); return box;
   };
+  const each = (f) => reels.forEach((r) => (r.box.isConnected ? f(r) : reels.delete(r)));
+  document.addEventListener("site:lang", () => each((r) => r.sync())); document.addEventListener("site:motion", () => each((r) => r.motion())); document.addEventListener("visibilitychange", () => each((r) => r.sync()));
+  /* Griglia: file di tre verticali tutti uguali; gli orizzontali stanno in fondo, a sinistra, e riempiono lo spazio fino al titolo.
+     Uno: accanto agli ultimi due verticali. Tre: uno sopra l'altro, alti insieme quanto due file, accanto a quattro verticali. Su telefono: due per fila e gli orizzontali da soli. */
+  SITE.mosaic = (host, vs) => {
+    const wide = vs.filter((v) => v.wide), tall = vs.filter((v) => !v.wide), div = (name, kids) => { const d = document.createElement("div"); d.className = "mosaic__" + name; d.append(...kids); return d; }, reels = (list) => list.map((v) => SITE.reel(v));
+    const side = wide.length ? tall.splice(-(wide.length === 1 ? 2 : 4)) : [], rows = []; while (tall.length) rows.push(tall.splice(0, 3));
+    host.replaceChildren(div("main", rows.map((l) => div("row", reels(l)))), ...(wide.length ? [div("last" + (wide.length > 1 ? " stack" : ""), [div("wide", reels(wide)), div("side", reels(side))])] : []));
+  };
+  SITE.more = (s) => SITE.of(s.k).length > s.show.length; // la pagina "Guarda tutti i video" esiste solo se c'è qualcosa in più rispetto alla tappa
 
-  SITE.open = (v, from) => { document.dispatchEvent(new Event("site:play")); play(v, from); };
-
-  const player = document.querySelector(".player"), stage = player.querySelector(".player__stage"), out = player.querySelector(".player__yt"); let opener = null;
-  function play(v, from) {
-    opener = from; player.classList.toggle("wide", !!v.wide); player.querySelector("h2").textContent = v[lang]; out.href = "https://www.youtube.com/watch?v=" + v.yt; out.hidden = !!v.file; stage.textContent = ""; stage.style.backgroundImage = `url("${base}covers/${v.yt}.jpg")`;
-    if (v.file) { const m = document.createElement("video"); m.controls = m.playsInline = true; m.src = base + "clips/" + v.file + ".mp4"; stage.append(m); zoomIn(); m.play().catch(() => {}); return; }
-    if (window === window.top) { const f = document.createElement("iframe"); f.allow = "autoplay; fullscreen; encrypted-media"; f.title = v[lang]; f.src = `https://www.youtube-nocookie.com/embed/${v.yt}?autoplay=1&playsinline=1&rel=0`; stage.append(f); }
-    else { const i = new Image(), p = document.createElement("p"); i.alt = ""; i.src = base + "covers/" + v.yt + ".jpg"; p.textContent = SITE.t("ytHint"); stage.append(i, p); } // dentro una cornice (anteprima) YouTube non si può incorporare
-    zoomIn();
-  }
-  /* Il video si apre ingrandendosi dalla scheda toccata e, chiudendo, ci rientra. */
-  const EASE = "cubic-bezier(.2,.8,.2,1)"; let busy = false; const plain = () => calm.matches || (opener && opener.dataset.plain !== undefined); // data-plain: apre e chiude senza animazione
-  const toCard = () => { const a = opener && opener.isConnected ? opener.getBoundingClientRect() : null, d = player.getBoundingClientRect(); if (!a || !a.width) return "scale(.86)"; return `translate(${a.left + a.width / 2 - d.left - d.width / 2}px,${a.top + a.height / 2 - d.top - d.height / 2}px) scale(${a.width / d.width})`; };
-  function zoomIn() { player.classList.remove("leaving"); player.showModal(); if (plain()) return; const from = toCard(); if (opener) opener.style.visibility = "hidden"; player.animate([{ transform: from, opacity: 0.6 }, { opacity: 1, offset: 0.3 }, { transform: "none", opacity: 1 }], { duration: 560, easing: EASE }); }
-  function zoomOut() { if (busy || !player.open) return; if (plain()) return player.close(); busy = true; player.classList.add("leaving"); const m = stage.querySelector("video"); if (m) m.pause(); player.animate([{ transform: "none", opacity: 1 }, { opacity: 1, offset: 0.7 }, { transform: toCard(), opacity: 0.4 }], { duration: 340, easing: "cubic-bezier(.5,0,.3,1)" }).finished.finally(() => { busy = false; player.close(); }); }
-  player.querySelector("button").addEventListener("click", zoomOut); player.addEventListener("cancel", (e) => { e.preventDefault(); zoomOut(); });
-  player.addEventListener("click", (e) => { if (e.target === player) zoomOut(); });
-  player.addEventListener("close", () => { stage.textContent = ""; if (opener) opener.style.visibility = ""; document.dispatchEvent(new Event("site:stop")); if (opener && opener.isConnected) opener.focus({ preventScroll: true }); });
   SITE.start = () => { choices(); setLang(lang); tone(); };
 })();

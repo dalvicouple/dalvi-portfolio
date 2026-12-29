@@ -1,7 +1,8 @@
 /* Contenuti di /couple/.
-   VIDEOS: un video per riga. yt = ID YouTube; p = paese; c = città; file = video in assets/clips (se manca si usa YouTube);
-           wide = video orizzontale; pw = copertina orizzontale. Copertina sempre in assets/covers/<yt>.jpg: quella di YouTube, o quella indicata nell'Excel.
+   VIDEOS: un video per riga. yt = ID YouTube; p = paese; c = città; file = video in assets/clips (serve sempre); yt serve solo per il nome della copertina, dal sito non parte nessuna richiesta a YouTube;
+           wide = video orizzontale: resta sempre in 16:9, mai ritagliato, con copertina assets/covers/<yt>-wide.jpg. Per gli altri la copertina è assets/covers/<yt>.jpg: quella di YouTube, o quella indicata nell'Excel.
    STOPS:  le tappe, in ordine di volo. show = i video da mostrare all'arrivo (massimo due). slug = indirizzo della pagina del luogo.
+   view.dx = su schermi larghi il globo si sposta di tot gradi, per lasciare spazio ai video accanto al segnaposto.
    Per aggiungere un video basta una riga in VIDEOS: conteggi, pagina del luogo e pulsanti si aggiornano da soli. */
 const EMAIL = "collab.dalvicouple@outlook.com";
 /* Profili nel piè di pagina: nome, indirizzo, disegno del logo (Simple Icons, CC0). */
@@ -11,25 +12,25 @@ const SOCIALS = [
 ];
 const HOME = { en: "Milan", it: "Milano", code: "MXP", lat: 45.46, lon: 9.19 };
 const VIDEOS = [
-  { yt: "_rJZu27ecjs", p: "mu", en: "A day at the resort", it: "Una giornata al resort" },
-  { yt: "3bbmCQdo1QU", p: "mu", en: "Stretching and breakfast", it: "Stretching e colazione" },
+  { yt: "_rJZu27ecjs", p: "mu", file: "resort", en: "A day at the resort", it: "Una giornata al resort" },
+  { yt: "3bbmCQdo1QU", p: "mu", file: "stretching", en: "Stretching and breakfast", it: "Stretching e colazione" },
   { yt: "AEDe_a75HpI", p: "mu", file: "mauritius", en: "Islandmaxxing", it: "Modalità isola" },
   { yt: "c7LAwSjGZhE", p: "mu", file: "mauritius2", en: "From the airport to the beach", it: "Dall'aeroporto alla spiaggia" },
-  { yt: "IIJA5dxWV6E", p: "mu", en: "Why bed rot when you can beach rot", it: "Perché poltrire a letto se c'è la spiaggia" },
-  { yt: "uky1aUJ8JFU", p: "mu", en: "Me, you and a tropical island", it: "Io, te e un'isola tropicale" },
-  { yt: "B7VczTYrVgQ", p: "mu", en: "I'm a vacation person", it: "Sono una persona da vacanza" },
-  { yt: "jNUDSviuW6w", p: "mu", en: "Who's got the room key?", it: "Chi ha la chiave della camera?" },
-  { yt: "ORuUcYI5tJQ", p: "mu", wide: true, en: "A sofa among the palm trees", it: "Un divano tra le palme" },
+  { yt: "IIJA5dxWV6E", p: "mu", file: "beachrot", en: "Why bed rot when you can beach rot", it: "Perché poltrire a letto se c'è la spiaggia" },
+  { yt: "uky1aUJ8JFU", p: "mu", file: "island", en: "Me, you and a tropical island", it: "Io, te e un'isola tropicale" },
+  { yt: "ORuUcYI5tJQ", p: "mu", file: "mauritius3", wide: true, en: "This is Africa", it: "Questa è l'Africa" },
+  { yt: "B7VczTYrVgQ", p: "mu", file: "vacation", en: "I'm a vacation person", it: "Sono una persona da vacanza" },
+  { yt: "jNUDSviuW6w", p: "mu", file: "roomkey", en: "Who's got the room key?", it: "Chi ha la chiave della camera?" },
   { yt: "8dFpSy7TLf0", p: "gr", file: "greece", wide: true, en: "Athens from morning to night", it: "Atene dalla mattina alla sera" },
-  { yt: "IvKkQX0PFmg", p: "gr", en: "Airport coffee, window seat", it: "Caffè in aeroporto, posto finestrino" },
-  { yt: "-I5vEig9Q7o", p: "cz", file: "prague", wide: true, pw: true, en: "Castle, market, photo booth", it: "Castello, mercato e fototessere" },
+  { yt: "IvKkQX0PFmg", p: "gr", file: "airport", en: "Airport coffee, window seat", it: "Caffè in aeroporto, posto finestrino" },
+  { yt: "-I5vEig9Q7o", p: "cz", file: "prague", wide: true, en: "Castle, market, photo booth", it: "Castello, mercato e fototessere" },
   { yt: "YocLyeJ1AKE", p: "be", file: "brussels", en: "Taking off for Brussels", it: "Si decolla per Bruxelles" },
   { yt: "kM4GC7qEuHk", p: "it", c: "fi", file: "florence", en: "Photo booth and dome", it: "Fototessere e cupola" },
   { yt: "bZxTIyrn6NE", p: "it", c: "fi", file: "florence2", en: "Gelato and David", it: "Gelato e il David" },
   { yt: "-5aWHRWngTo", p: "it", c: "sa", file: "sardinia", en: "Spend a day with us", it: "Passa una giornata con noi" },
   { yt: "OxvRwuDodKU", p: "it", c: "cv", file: "cervinia", en: "The Matterhorn in the sun", it: "Il Cervino al sole" },
-  { yt: "2P6OjRcm_bk", p: "it", c: "pa", en: "On two wheels", it: "Su due ruote" },
-  { yt: "ml6p9PT758Y", p: "it", c: "sp", en: "At the spa", it: "Alle terme" },
+  { yt: "2P6OjRcm_bk", p: "it", c: "pa", file: "palermo", en: "On two wheels", it: "Su due ruote" },
+  { yt: "ml6p9PT758Y", p: "it", c: "sp", file: "spa", en: "At the spa", it: "Alle terme" },
   { yt: "vWAdorZqRO8", p: "food", file: "kaiseki", en: "Kaiseki", it: "Kaiseki" },
   { yt: "qGalPTxZoXk", p: "food", file: "lin", en: "Lin", it: "Lin" },
   { yt: "7I7qr7TXiOM", p: "food", file: "dinner", en: "Food Trend", it: "Food Trend" },
@@ -63,14 +64,14 @@ const FAQ = {
 };
 const STOPS = [
   { k: "mu", slug: "mauritius", code: "MRU", en: "Mauritius", it: "Mauritius", lat: -20.25, lon: 57.55, d: 2.9, left: true, show: ["_rJZu27ecjs", "3bbmCQdo1QU"], tone: "dark",
-    note: { en: "islandmaxxing.", it: "modalità isola." }, info: { en: "Beach, clear water and fruit from the basket.", it: "Spiaggia, acqua chiara e frutta dal cesto." } },
-  { k: "gr", slug: "greece", code: "ATH", en: "Greece", it: "Grecia", lat: 38.4, lon: 23.3, d: 2.65, show: ["8dFpSy7TLf0", "IvKkQX0PFmg"], tone: "light",
-    note: { en: "up at the Acropolis", it: "su, all'Acropoli" }, info: { en: "Athens by day, dinner outside at night.", it: "Atene di giorno, cena all'aperto la sera." } },
+    note: { en: "on island time", it: "a ritmo d'isola" } },
+  { k: "gr", slug: "greece", code: "ATH", en: "Greece", it: "Grecia", lat: 38.4, lon: 23.3, d: 2.65, left: true, view: { dx: 9.4 }, show: ["8dFpSy7TLf0", "IvKkQX0PFmg"], tone: "light",
+    note: { en: "up at the Acropolis", it: "su, all'Acropoli" } },
   { k: "cz", slug: "czechia", code: "PRG", en: "Czechia", it: "Cechia", lat: 50.08, lon: 14.44, d: 2.65, show: ["-I5vEig9Q7o"], tone: "dark",
-    note: { en: "a stop at the photo booth", it: "una sosta in cabina" }, info: { en: "Prague: the castle, the market and a tower of books.", it: "Praga: il castello, il mercato e una torre di libri." } },
+    note: { en: "wandering around Prague", it: "a spasso per Praga" } },
   { k: "be", slug: "belgium", code: "BRU", en: "Belgium", it: "Belgio", lat: 50.85, lon: 4.35, d: 2.65, left: true, show: ["YocLyeJ1AKE"], tone: "light",
-    note: { en: "waffles first", it: "prima i waffle" }, info: { en: "Brussels: the Grand-Place and a walk in the old streets.", it: "Bruxelles: la Grand-Place e un giro nelle vie del centro." } },
-  { k: "it", slug: "italy", code: "FLR", en: "Italy", it: "Italia", lat: 43.77, lon: 11.25, d: 2.12, view: { lat: 42.3, lon: 11.2 }, show: ["kM4GC7qEuHk", "bZxTIyrn6NE"], tone: "dark",
+    note: { en: "waffles first", it: "prima i waffle" } },
+  { k: "it", slug: "italy", code: "FLR", en: "Italy", it: "Italia", lat: 43.77, lon: 11.25, d: 2.12, view: { lat: 42.3, lon: 11.2, dx: 8.6 }, show: ["kM4GC7qEuHk", "bZxTIyrn6NE"], tone: "dark",
     note: { en: "home sweet home", it: "casa dolce casa" } }
 ];
 const CITIES = [
@@ -80,6 +81,8 @@ const CITIES = [
   { k: "cv", p: "it", en: "Cervinia", it: "Cervinia", lat: 45.93, lon: 7.63, left: true },
   { k: "sp", p: "it", en: "San Pellegrino Terme", it: "San Pellegrino Terme", lat: 45.84, lon: 9.67 }
 ];
+/* Modalità semplice, sezione Viaggi: tutti i video del volo, un luogo alla volta così le prime file sono varie. La griglia la fa SITE.mosaic (js/site.js). */
+const TRAVEL = (() => { const left = STOPS.map((s) => VIDEOS.filter((v) => v.p === s.k)), out = []; while (left.some((l) => l.length)) left.forEach((l) => l.length && out.push(l.shift())); return out; })();
 /* Secondi in cui la hostess, nell'annuncio di decollo, dice: "allacciate…" (inizio, fine) e "siamo pronti…" (inizio, fine). */
 const HELLO = { en: 1.2, it: 1.35 }; // quando la voce dice "welcome on board"
 const CUES = { en: [2.59, 4.2, 4.65, 6.28], it: [2.79, 4.54, 4.99, 6.64] };
@@ -87,41 +90,47 @@ const TEXT = {
   en: {
     title: "Davide & Alvita | Travel content by a couple",
     desc: "Fly with Davide and Alvita through Mauritius, Greece, Czechia, Belgium and Italy, and watch the travel content they filmed there.",
-    skip: "Skip to content", nWorld: "The flight", nFood: "Food", nUs: "The crew", nContact: "Contact",
-    h1a: "Destinations, stays and", h1b: "experiences",
+    skip: "Skip to content", nWorld: "The flight", nTravel: "Travel", tT: "Travel,", tH: "as a couple", tP: "Beaches, cities and airports in five countries. This is what we bring home from a trip.", nFood: "Food", nUs: "The crew", nContact: "Contact",
+    tag: "where to sleep, eat and go next",
     lead: "We are Davide & Alvita, a couple based in Italy. We film travel content for hotels, restaurants and destinations.",
-    write: "Write to us", board: "Board the flight",
-    pPass: "Boarding pass", pWho: "Passengers", pFrom: "From", pTo: "To", pToV: "Everywhere", pSeat: "Seat", pSeatV: "Window", tear: "Tear here to board", tearMe: "tear me", mute: "Continue without sound",
-    startT: "Fasten your", startH: "seat belt", startB: "Take off",
+    aCover: "Davide and Alvita close together on a trip", write: "WRITE TO US",
+    pPass: "Boarding pass", pWho: "Passengers", pFrom: "From", pTo: "To", pToV: "EVERYWHERE", pSeat: "Seat", pSeatV: "Window", tear: "BOARD NOW",
+    startT: "Fasten your", startH: "seat belt", startB: "TAKE OFF",
     hello: ["Ladies and gentlemen", "Welcome on board"],
     endT: "Where are we going", endH: "next?", endP: "Tell us about your place and we will put it on the map.",
-    fwd: "Next stop", bwd: "Flying back", videos: (n) => n + (n === 1 ? " video" : " videos"), all: (n) => (n === 2 ? "See both videos" : "See all " + n + " videos"), watch: "Watch", skipFly: "Skip the flight", list: "Places on the map", lang: "Language", close: "Close", yt: "Open on YouTube", ytHint: "This video plays on YouTube.",
-    back: "Back to the flight", next: (p) => "Next stop: " + p,
-    fT: "Food,", fH: "out to dinner", fP: "The camera eats first. We come right after.", fB: "Got a restaurant? Write to us", fSnd: "Sound", simple: "Simple version", simpleS: "Simple", simpleX: "no music, no animations", full: "Full version", fullS: "Full", fullX: "with music and animations", legalUp: "Last updated:", legalBack: "Back to the site", legal: "Legal information", lPriv: "Privacy & Cookie", lTerms: "Terms", lRef: "Refund", vat: "VAT",
-    xT: "Experiences,", xH: "first hand", xP: "A spa day, a mountain, a beach at sunset. We try it all, and you get vertical videos ready for your own channels and, if we agree on it, for your ads.", xB: "Got a hotel? Write to us",
+    fwd: "Next stop", bwd: "Flying back", all: "SEE ALL VIDEOS", play: "Play", pause: "Pause", skipFly: "Skip the flight", list: "Places on the map", lang: "Language",
+    back: "Back", next: "NEXT STOP",
+    fT: "Food,", fH: "out to dinner", fP: "The camera eats first. We come right after.", fB: "GET A QUOTE", fSnd: "Sound", simple: "Simple mode", simpleS: "Simple", simpleX: "no music, no animations", full: "Full mode", fullS: "Full", fullX: "with music and animations", legalUp: "Last updated:", legalBack: "Back", legal: "Legal information", lPriv: "Privacy & Cookie", lTerms: "Terms", lRef: "Refund", lAi: "Use of AI", vat: "VAT",
+    xT: "Experiences,", xH: "first hand", xP: "A spa day, a mountain, a beach at sunset. We try it all, and you get videos ready for your own channels and ads.", xB: "GET A QUOTE",
     qT: "Before you", qH: "write to us", top: "Back to the top", fMenu: "On this page", fFind: "Find us", nExp: "Experiences", nFaq: "FAQ",
     usH: "your crew", usP: "We travel, eat and film together. What you see in the video is what happened on the trip.",
+    usA: "We're currently living in Italy, and who knows where next.",
+    usD: "Davide is a management engineer, usually found in the kitchen, on a football pitch or on a snowboard.",
+    usB: "Alvita is the tireless videomaker who puts up with all of it. She loves baking cookies and cakes, and anything sweet wins her heart.",
     cA: "Put your place", cB: "on our map", cP: "The next flight could be to your hotel, your restaurant or your town. Tell us where you are and what you want to show. We reply within 24 hours.",
-    aSwim: "Davide and Alvita running into the sea in Mauritius", aHug: "Davide hugging Alvita on the Grand-Place in Brussels", aSmile: "Davide holding Alvita by the sea, both smiling", aDance: "Davide and Alvita dancing on the beach", aSand: "Davide and Alvita sitting on the sand", aPlay: "Davide and Alvita joking on the shore", aBeach: "Davide and Alvita on the beach at dusk", aBack: "Davide and Alvita from behind, looking at the sea"
+    aSmile: "Davide holding Alvita by the sea, both smiling", aDance: "Davide and Alvita dancing on the beach", aSand: "Davide and Alvita sitting on the sand", aPlay: "Davide and Alvita joking on the shore", aBeach: "Davide and Alvita on the beach at dusk", aBack: "Davide and Alvita from behind, looking at the sea"
   },
   it: {
     title: "Davide & Alvita | Contenuti di viaggio in coppia",
     desc: "Vola con Davide e Alvita tra Mauritius, Grecia, Cechia, Belgio e Italia e guarda i contenuti che hanno girato in viaggio.",
-    skip: "Vai al contenuto", nWorld: "Il volo", nFood: "Cucina", nUs: "L'equipaggio", nContact: "Contatti",
-    h1a: "Destinazioni, soggiorni ed", h1b: "esperienze",
+    skip: "Vai al contenuto", nWorld: "Il volo", nTravel: "Viaggi", tT: "Viaggi,", tH: "in coppia", tP: "Spiagge, città e aeroporti in cinque Paesi. È quello che riportiamo a casa da un viaggio.", nFood: "Cucina", nUs: "L'equipaggio", nContact: "Contatti",
+    tag: "dove dormire, mangiare e andare",
     lead: "Siamo Davide & Alvita, una coppia che vive in Italia. Giriamo contenuti di viaggio per hotel, ristoranti e destinazioni.",
-    write: "Scrivici", board: "Sali a bordo",
-    pPass: "Carta d'imbarco", pWho: "Passeggeri", pFrom: "Da", pTo: "A", pToV: "Ovunque", pSeat: "Posto", pSeatV: "Finestrino", tear: "Strappa qui per salire a bordo", tearMe: "strappami", mute: "Continua senza audio",
-    startT: "Allaccia le", startH: "cinture", startB: "Decolla",
+    aCover: "Davide e Alvita vicini durante un viaggio", write: "SCRIVICI",
+    pPass: "Carta d'imbarco", pWho: "Passeggeri", pFrom: "Da", pTo: "A", pToV: "OVUNQUE", pSeat: "Posto", pSeatV: "Finestrino", tear: "SALI A BORDO",
+    startT: "Allaccia le", startH: "cinture", startB: "DECOLLA",
     hello: ["Signore e signori", "Benvenuti a bordo"],
     endT: "Dove andiamo", endH: "adesso?", endP: "Raccontaci il tuo posto e lo mettiamo sulla mappa.",
-    fwd: "Prossima tappa", bwd: "Si torna indietro", videos: (n) => n + " video", all: (n) => (n === 2 ? "Guarda entrambi i video" : "Guarda tutti i " + n + " video"), watch: "Guarda", skipFly: "Salta il volo", list: "Luoghi sulla mappa", lang: "Lingua", close: "Chiudi", yt: "Apri su YouTube", ytHint: "Questo video si guarda su YouTube.",
-    back: "Torna al volo", next: (p) => "Prossima tappa: " + p,
-    fT: "Cucina,", fH: "a cena fuori", fP: "La videocamera mangia per prima. Noi subito dopo.", fB: "Hai un ristorante? Scrivici", fSnd: "Audio", simple: "Versione semplice", simpleS: "Semplice", simpleX: "senza musica e animazioni", full: "Versione completa", fullS: "Completa", fullX: "con musica e animazioni", legalUp: "Ultimo aggiornamento:", legalBack: "Torna al sito", legal: "Informazioni legali", lPriv: "Privacy & Cookie", lTerms: "Termini", lRef: "Rimborsi", vat: "P.IVA",
-    xT: "Esperienze,", xH: "vissute da noi", xP: "Una giornata alle terme, una montagna, una spiaggia al tramonto. Noi proviamo tutto, tu ricevi video verticali pronti per i tuoi profili e, se lo concordiamo, per le tue pubblicità.", xB: "Hai un hotel o una spa? Scrivici",
+    fwd: "Prossima tappa", bwd: "Si torna indietro", all: "GUARDA TUTTI I VIDEO", play: "Riproduci", pause: "Metti in pausa", skipFly: "Salta il volo", list: "Luoghi sulla mappa", lang: "Lingua",
+    back: "Indietro", next: "PROSSIMA TAPPA",
+    fT: "Cucina,", fH: "a cena fuori", fP: "La videocamera mangia per prima. Noi subito dopo.", fB: "CHIEDI UN PREVENTIVO", fSnd: "Audio", simple: "Modalità semplice", simpleS: "Semplice", simpleX: "senza musica e animazioni", full: "Modalità completa", fullS: "Completa", fullX: "con musica e animazioni", legalUp: "Ultimo aggiornamento:", legalBack: "Indietro", legal: "Informazioni legali", lPriv: "Privacy & Cookie", lTerms: "Termini", lRef: "Rimborsi", lAi: "Uso dell'IA", vat: "P.IVA",
+    xT: "Esperienze,", xH: "vissute da noi", xP: "Una giornata alle terme, una montagna, una spiaggia al tramonto. Noi proviamo tutto, tu ricevi video pronti per i tuoi profili e le tue pubblicità.", xB: "CHIEDI UN PREVENTIVO",
     qT: "Prima di", qH: "scriverci", top: "Torna su", fMenu: "In questa pagina", fFind: "Ci trovi qui", nExp: "Esperienze", nFaq: "Domande",
     usH: "il tuo equipaggio", usP: "Viaggiamo, mangiamo e giriamo insieme. Quello che vedi nel video è successo davvero in viaggio.",
+    usA: "Per ora viviamo in Italia, in futuro chissà.",
+    usD: "Davide è un ingegnere gestionale: lo trovi ai fornelli, sul campo da calcio o su una tavola da snowboard.",
+    usB: "Alvita è la videomaker instancabile che lo supporta e lo sopporta. Ama sfornare biscotti e torte, e qualsiasi dolce le conquista il cuore.",
     cA: "Metti il tuo posto", cB: "sulla nostra mappa", cP: "Il prossimo volo può essere per il tuo hotel, il tuo ristorante o la tua città. Dicci dove sei e cosa vuoi mostrare. Rispondiamo entro 24 ore.",
-    aSwim: "Davide e Alvita corrono in mare a Mauritius", aHug: "Davide abbraccia Alvita sulla Grand-Place di Bruxelles", aSmile: "Davide abbraccia Alvita davanti al mare, sorridono", aDance: "Davide e Alvita ballano sulla spiaggia", aSand: "Davide e Alvita seduti sulla sabbia", aPlay: "Davide e Alvita scherzano sulla riva", aBeach: "Davide e Alvita sulla spiaggia al tramonto", aBack: "Davide e Alvita di spalle, guardano il mare"
+    aSmile: "Davide abbraccia Alvita davanti al mare, sorridono", aDance: "Davide e Alvita ballano sulla spiaggia", aSand: "Davide e Alvita seduti sulla sabbia", aPlay: "Davide e Alvita scherzano sulla riva", aBeach: "Davide e Alvita sulla spiaggia al tramonto", aBack: "Davide e Alvita di spalle, guardano il mare"
   }
 };

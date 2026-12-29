@@ -3,7 +3,7 @@
 (() => {
   "use strict";
   if (!matchMedia("(hover:hover) and (pointer:fine)").matches) return;
-  const hosts = [...document.querySelectorAll(".hero,.stage,.row,.us,.faq,.contact,.land,.legal,.foot")].map((host) => {
+  const hosts = [...document.querySelectorAll(".cover,.stage,.row,.us,.faq,.contact,.land,.legal,.foot")].map((host) => {
     const g = document.createElement("div"); g.className = "glow"; g.setAttribute("aria-hidden", "true"); g.innerHTML = "<i></i><i></i>"; host.prepend(g); return { host, g, blobs: [...g.children], near: false };
   });
   const SIZE = [2.5, 3.8]; // grandezza delle due macchie, in decine di rem

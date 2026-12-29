@@ -12,9 +12,9 @@
   sec.style.setProperty("--legs", LAST);
 
   /* ---- Testi, schede, segnaposto, timbri ---- */
-  const places = new Map(), byId = (id) => VIDEOS.find((v) => v.yt === id), many = (s) => SITE.of(s.k).length > 1;
+  const places = new Map(), byId = (id) => VIDEOS.find((v) => v.yt === id);
   STOPS.forEach((s, i) => {
-    const a = document.createElement("article"); a.className = "place"; a.dataset.k = s.k; a.innerHTML = '<h3><span></span></h3><p class="place__note hand"></p><p class="place__info"></p>' + (many(s) ? `<a class="btn place__all" href="#${s.slug}"></a>` : ""); stage.append(a);
+    const a = document.createElement("article"); a.className = "place"; a.dataset.k = s.k; a.innerHTML = '<h3><span></span></h3><p class="place__note hand"></p><p class="place__info"></p>' + (SITE.more(s) ? `<a class="btn place__all" href="#${s.slug}"></a>` : ""); stage.append(a);
     const li = document.createElement("li"), b = document.createElement("button"); b.type = "button"; b.addEventListener("click", () => { SOUND.tap(); jump(i + 1); }); li.append(b); list.append(li); s.btn = b;
     const st = document.createElement("button"); st.type = "button"; st.className = "stamp s-" + s.k; st.innerHTML = `<b>${s.code}</b><span></span>`; st.addEventListener("click", () => { SOUND.tap(); jump(i + 1); }); album.append(st); s.st = st;
   });
@@ -26,18 +26,17 @@
   let city = null;
   function words() {
     const l = SITE.lang; [...hello.children].forEach((e, i) => (e.textContent = SITE.t("hello")[i]));
-    STOPS.forEach((s) => { const p = places.get(s.k), all = p.querySelector(".place__all"); p.querySelector("h3 span").textContent = s[l]; p.querySelector(".place__note").textContent = s.note[l]; const f = p.querySelector(".place__info"); f.hidden = !s.info; if (s.info) f.textContent = s.info[l]; if (all) all.textContent = SITE.t("all")(SITE.of(s.k).length); s.btn.textContent = s[l]; s.st.lastChild.textContent = s[l]; });
-    pins.forEach((p) => (p.e.querySelector("span").textContent = p.s[l]));
+    STOPS.forEach((s) => { const p = places.get(s.k), all = p.querySelector(".place__all"); p.querySelector("h3 span").textContent = s[l]; p.querySelector(".place__note").textContent = s.note[l]; const f = p.querySelector(".place__info"); f.hidden = !s.info; if (s.info) f.textContent = s.info[l]; if (all) all.textContent = SITE.t("all"); s.btn.textContent = s[l]; s.st.lastChild.textContent = s[l]; });
+    pins.forEach((p) => { p.e.querySelector("span").textContent = p.s[l]; p.e.firstChild.setAttribute("aria-label", p.s[l]); });
     let n = 0; sec.querySelectorAll(".place[data-k=start] h2 > span").forEach((e) => { const w = e.textContent.split(" "); e.replaceChildren(...w.flatMap((x, i) => { const o = document.createElement("i"), s = document.createElement("s"); s.textContent = x; s.style.setProperty("--i", n++); o.append(s); return i < w.length - 1 ? [o, " "] : [o]; })); }); legName = ""; if (at > 0 && at <= N) { inkStamp(STOPS[at - 1], false); setClips(); }
   }
   function setClips() { // uno o due video del luogo (o della città scelta)
-    const s = STOPS[at - 1], vs = (city ? VIDEOS.filter((v) => v.c === city.k) : s.show.map(byId)).slice(0, 2), cards = vs.map((v) => SITE.card(v));
-    clips.className = "clips on" + (vs.length > 1 ? " duo" : vs[0].pw ? " one-wide" : ""); clips.replaceChildren(...cards); cards.forEach((c) => c.go && c.go());
+    const s = STOPS[at - 1], vs = (city ? VIDEOS.filter((v) => v.c === city.k) : s.show.map(byId)).slice(0, 2), cards = vs.map((v) => SITE.reel(v, "clip")); stopClips();
+    clips.className = "clips on" + (vs.length > 1 ? (vs.some((v) => v.wide) ? " mix" : " duo") : vs[0].wide ? " one-wide" : ""); clips.replaceChildren(...cards); cards.forEach((c) => c.go());
   }
-  const stopClips = () => clips.querySelectorAll(".clip").forEach((c) => c.stop && c.stop());
-  let wasOn = false; // mentre guardi un video i suoni del volo tacciono, poi tornano
-  document.addEventListener("site:play", () => { stopClips(); wasOn = SOUND.on; SOUND.set(false); });
-  document.addEventListener("site:stop", () => { if (wasOn) SOUND.set(true); if (seen) { ambient(); clips.querySelectorAll(".clip").forEach((c) => c.go && c.go()); } });
+  const stopClips = () => clips.querySelectorAll(".clip").forEach((c) => c.stop());
+  let wasOn = false; // mentre si sente un video i suoni del volo tacciono, poi tornano
+  document.addEventListener("site:loud", (e) => { if (e.detail) { wasOn = SOUND.on; SOUND.set(false); } else if (wasOn) { wasOn = false; if (!SITE.mute) SOUND.set(true); } });
   function pickCity(s) { city = s; pins.forEach((p) => p.city && p.e.classList.toggle("on", p.s === s)); setClips(); }
   function inkStamp(s, fresh) { stamp.className = "stamp big on s-" + s.k + (fresh ? " fresh" : ""); stamp.firstChild.textContent = s.code; stamp.lastChild.textContent = s[SITE.lang]; }
 
@@ -56,7 +55,7 @@
   const cues = [], hello = sec.querySelector(".hello");
   function endBoard() { boarding = false; delete hello.dataset.n; cues.splice(0).forEach(clearTimeout); delete stage.dataset.p; stage.classList.remove("boarding"); }
   sec.querySelector(".start").addEventListener("click", board);
-  document.addEventListener("site:motion", () => { if (SITE.calm.matches) { endBoard(); stopGlide(); ghost = null; stopClips(); } wake(); });
+  document.addEventListener("site:motion", () => { if (SITE.calm.matches) { endBoard(); stopGlide(); ghost = null; stopClips(); } else size(); wake(); });
 
   let at = null, legName = "", quiet = false, rev = false;
   function arrive(i) { // i = tappa in cui siamo fermi, -1 = in volo. Le tappe saltate non si annunciano
@@ -93,7 +92,7 @@
   window.VOYAGE = { board, jump, at(i) { size(); stopGlide(); ghost = null; quiet = at !== i; scrollTo(0, topY() + (i / LAST) * run()); sL = lastS = i; wake(); } };
   /* Un gesto (rotella, dito, tasti) = una tappa. Finché l'aereo vola gli altri gesti aspettano; l'inerzia del trackpad non fa partire un secondo volo. */
   let landed = 0, lastW = 0, lastD = 0, finger = null;
-  const inside = () => { const r = sec.getBoundingClientRect(); return !calm.matches && r.top <= 1 && r.bottom >= innerHeight - 1 && !document.querySelector("dialog[open]"); };
+  const inside = () => { const r = sec.getBoundingClientRect(); return !calm.matches && r.top <= 1 && r.bottom >= innerHeight - 1; };
   const goal = (d) => { const s = where(), i = Math.round(s); return Math.abs(s - i) < 0.06 ? i + d : d > 0 ? Math.ceil(s) : Math.floor(s); };
   const busy = () => (glid && !boarding) || ghost;
   const fly = (d) => { const i = goal(d); if (i < 0 || i > LAST) return false; if (boarding) endBoard(); glide(i); return true; }; // false = si esce dalla sezione, scroll normale
@@ -137,7 +136,9 @@
   function build() {
     T3 = window.THREE; renderer = new T3.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
     scene = new T3.Scene(); camera = new T3.PerspectiveCamera(32, 1, 0.1, 40); tilt = new T3.Group(); earth = new T3.Group(); scene.add(tilt); tilt.add(earth);
-    const load = new T3.TextureLoader(), tx = (n) => { const t = load.load(base + "globe/" + n + ".jpg", wake); t.anisotropy = renderer.capabilities.getMaxAnisotropy(); return t; };
+    const load = new T3.TextureLoader(), ready = (t) => { const up = () => { renderer.initTexture(t); wake(); }; t.image.decode ? t.image.decode().then(up, up) : up(); }; // immagini decodificate e passate alla scheda grafica subito: niente pausa quando il globo appare
+    const ext = Math.min(screen.width, screen.height) < 600 ? "-m.webp" : ".webp"; // telefoni: immagini più leggere, stessa resa
+    const tx = (n) => { const t = load.load(base + "globe/" + n + ext, ready); t.anisotropy = renderer.capabilities.getMaxAnisotropy(); return t; };
     detail = { value: 0 }; const sun = { value: new T3.Vector3(-0.5, 0.42, 0.78).normalize() };
     const V = "varying vec2 u;varying vec3 n,p;void main(){u=uv;n=normalize(normalMatrix*normal);vec4 q=modelViewMatrix*vec4(position,1.);p=q.xyz;gl_Position=projectionMatrix*q;}";
     earth.add(new T3.Mesh(new T3.SphereGeometry(1, 96, 96), new T3.ShaderMaterial({ uniforms: { day: { value: tx("day") }, night: { value: tx("night") }, spec: { value: tx("spec") }, bump: { value: tx("bump") }, sun, sharp: detail }, vertexShader: V, fragmentShader: `
@@ -151,7 +152,7 @@
     // alone rosato intorno alla Terra: colore e trasparenza normali, così funziona sui fondi chiari e su quelli scuri
     scene.add(new T3.Mesh(new T3.SphereGeometry(1.13, 64, 64), new T3.ShaderMaterial({ transparent: true, side: T3.BackSide, depthWrite: false, vertexShader: "varying vec3 n;void main(){n=normalize(normalMatrix*normal);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}", fragmentShader: "varying vec3 n;void main(){float i=pow(clamp(-n.z*1.55,0.,1.),2.6);gl_FragColor=vec4(1.,.86,.83,i*.62);}" })));
     // Europa ad alta risoluzione, compare avvicinandosi
-    europe = { m: { value: null }, o: { value: 0 } }; load.load(base + "globe/europe.jpg", (t) => { t.anisotropy = 8; europe.m.value = t; wake(); });
+    europe = { m: { value: null }, o: { value: 0 } }; load.load(base + "globe/europe" + ext, (t) => { t.anisotropy = 8; europe.m.value = t; ready(t); });
     const patch = new T3.Mesh(new T3.SphereGeometry(1.0008, 72, 44, 174 * RAD, 36 * RAD, 38 * RAD, 20 * RAD), new T3.ShaderMaterial({ uniforms: { ...europe, sun }, transparent: true, depthWrite: false, vertexShader: V, fragmentShader: "uniform sampler2D m;uniform float o;uniform vec3 sun;varying vec2 u;varying vec3 n,p;void main(){vec3 c=pow(texture2D(m,u).rgb,vec3(2.2));float e=smoothstep(0.,.13,u.x)*smoothstep(0.,.13,1.-u.x)*smoothstep(0.,.13,u.y)*smoothstep(0.,.07,1.-u.y);gl_FragColor=vec4(pow(c*(.3+1.05*max(dot(normalize(n),normalize(sun)),0.)),vec3(1./2.2)),e*o);}" })); patch.renderOrder = 1; earth.add(patch);
     // aereo: sagoma vista dall'alto, con la punta verso +y
     const s = new T3.Shape(); s.moveTo(0, 1.05); s.bezierCurveTo(0.1, 0.95, 0.13, 0.7, 0.13, 0.42); s.lineTo(0.98, -0.12); s.lineTo(0.98, -0.32); s.lineTo(0.13, -0.06); s.lineTo(0.09, -0.66); s.lineTo(0.38, -0.86); s.lineTo(0.38, -1.02); s.lineTo(0, -0.92); s.lineTo(-0.38, -1.02); s.lineTo(-0.38, -0.86); s.lineTo(-0.09, -0.66); s.lineTo(-0.13, -0.06); s.lineTo(-0.98, -0.32); s.lineTo(-0.98, -0.12); s.lineTo(-0.13, 0.42); s.bezierCurveTo(-0.13, 0.7, -0.1, 0.95, 0, 1.05);
@@ -193,8 +194,8 @@
     if (at === -1 && travel) SOUND.fly(clamp(t / 0.12) * clamp((1 - t) / 0.16) * (0.95 - 0.35 * clamp((t - 0.3) / 0.3)), 0.25 + 0.75 * clamp(t / 0.3) - 0.6 * clamp((t - 0.62) / 0.38)); else if (!boarding) SOUND.fly(0, 0.2);
 
     const pos = travel ? { lat: mix(A.geo.lat, B.geo.lat, e), lon: mix(A.geo.lon, B.geo.lon, e) } : A.geo, far = (T) => (tall ? (T.k === "start" || T.k === "end" ? 1.38 : 1.16) : 1), near = mix(far(A), far(B), e);
-    let dl = B.view.lon - A.view.lon; dl = ((dl + 540) % 360) - 180; const w = travel ? mid * 0.35 : 0;
-    view.lat = mix(mix(A.view.lat, B.view.lat, e), pos.lat, w); view.lon = mix(A.view.lon + dl * e, pos.lon, w); view.d = (mix(A.view.d, B.view.d, e) + (travel ? mid * Math.min(1.1, 0.45 + r.om * 0.6) : 0)) * near;
+    const lonOf = (T) => T.view.lon + (tall ? 0 : T.view.dx || 0); let dl = lonOf(B) - lonOf(A); dl = ((dl + 540) % 360) - 180; const w = travel ? mid * 0.35 : 0;
+    view.lat = mix(mix(A.view.lat, B.view.lat, e), pos.lat, w); view.lon = mix(lonOf(A) + dl * e, pos.lon, w); view.d = (mix(A.view.d, B.view.d, e) + (travel ? mid * Math.min(1.1, 0.45 + r.om * 0.6) : 0)) * near;
     const still = (at === 0 || at === LAST) && !calm.matches; drift += ((still ? 1 : 0) - drift) * (1 - Math.exp(-dt * 2)); view.lon += Math.sin(now / 5200) * 9 * drift;
     if (!hand.down && (at === -1 || now - hand.t > 1800)) { const k = Math.exp(-dt * 3.2); hand.lon *= k; hand.lat *= k; }
     if (!renderer) { flat.style.backgroundPosition = `${((view.lon + 180) / 360) * 133 - 16}% ${50 - view.lat * 0.7}%`; return; }
@@ -210,10 +211,11 @@
     } else plane.visible = false;
     camera.updateMatrixWorld(); scene.updateMatrixWorld(true); renderer.render(scene, camera);
     const inIt = at > 0 && at <= N && STOPS[at - 1].k === "it";
-    pins.forEach((p) => {
+    const tags = [], first = (p) => (p.i === at ? 0 : 1); // nomi già scritti: se due si toccano resta solo il primo (la tappa attuale ha la precedenza)
+    [...pins].sort((a, b) => first(a) - first(b)).forEach((p) => {
       p.v = p.v || vec(p.s, 1.004); tmp.copy(p.v).applyMatrix4(earth.matrixWorld); const face = tmp.clone().normalize().dot(eye.copy(camera.position).sub(tmp).normalize()); tmp.project(camera);
       const show = face > 0.1 && (p.city ? inIt : !inIt) ? 1 : 0; if (p.o !== show) { p.o = show; p.e.style.opacity = show; p.e.firstChild.style.pointerEvents = show ? "auto" : "none"; p.e.firstChild.tabIndex = show ? 0 : -1; }
-      const x = (tmp.x * 0.5 + 0.5) * W, tag = p.e.querySelector("span"), room = (p.s.left ? x : W - x) > 34 + tag.textContent.length * 8.6; if (p.room !== room) { p.room = room; tag.style.opacity = room ? 1 : 0; }
+      const x = (tmp.x * 0.5 + 0.5) * W, y = (-tmp.y * 0.5 + 0.5) * H, tag = p.e.querySelector("span"), len = 24 + tag.textContent.length * 8.6, box = p.s.left ? [x - len, x] : [x, x + len], hit = tags.some((t) => Math.abs(t[2] - y) < 21 && t[0] < box[1] && box[0] < t[1]) || (y < 76 && W < 1000), room = (p.s.left ? x : W - x) > 10 + len && !hit; if (show && room) tags.push([...box, y]); if (p.room !== room) { p.room = room; tag.style.opacity = room ? 1 : 0; }
       p.e.style.transform = `translate(${((tmp.x * 0.5 + 0.5) * W).toFixed(1)}px,${((-tmp.y * 0.5 + 0.5) * H).toFixed(1)}px)`;
     });
   }
@@ -222,9 +224,10 @@
   /* ---- Avvio: il 3D si scarica quando la sezione si avvicina ---- */
   document.addEventListener("site:lang", words); words(); arrive(0); ground(0); addEventListener("resize", size); size();
   document.addEventListener("visibilitychange", wake);
-  new IntersectionObserver(([v], o) => {
+  const globe = () => new IntersectionObserver(([v], o) => {
     if (!v.isIntersecting) return; o.disconnect(); const j = document.createElement("script"); j.src = SITE.base + "js/three-r149.min.js";
     j.onload = () => { try { tmp = new THREE.Vector3(); eye = new THREE.Vector3(); routes.clear(); build(); } catch (e) { renderer = null; T3 = null; sec.classList.add("no3d"); console.warn("3D non disponibile:", e.message); } quiet = Math.round(where()) !== at; sL = where(); vel = 0; wake(); };
     j.onerror = () => sec.classList.add("no3d"); document.head.append(j);
   }, { rootMargin: "120% 0px" }).observe(sec);
+  document.readyState === "complete" ? globe() : addEventListener("load", globe, { once: true }); // prima la foto di apertura, poi il globo
 })();

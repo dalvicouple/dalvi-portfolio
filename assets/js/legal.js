@@ -1,8 +1,8 @@
-/* Privacy, termini e rimborsi: si aprono dal piè di pagina con #privacy, #terms, #refund. Testi del sito precedente, aggiornati a questo sito.
+/* Privacy, termini e rimborsi: si aprono dal piè di pagina con #privacy, #terms, #refund, #ai. Testi del sito precedente, aggiornati a questo sito.
    A ogni modifica aggiornare UPDATED. */
 (() => {
   "use strict";
-  const UPDATED = { en: "26 December 2026", it: "26 dicembre 2026" };
+  const UPDATED = { en: "29 December 2026", it: "29 dicembre 2026" };
   const LEGAL = {
   en: {
     privacy: { h: "Privacy & Cookie Policy", s: [
@@ -43,6 +43,11 @@
       ["If the client is in breach","If the contract is terminated because of the client’s breach, I am entitled to the full fee if the work has been completed, or to a proportional part of it, never less than 50% of the total fee."],
       ["Force majeure","If an event beyond our control lasts more than 30 days and either party withdraws, I am paid in proportion to the work performed up to that date."],
       ["How to request","Write to collab.dalvicouple@outlook.com with the project name and the reason for your request."]
+    ] },
+    ai: { h: "Use of AI", s: [
+      ["AI-generated voice","The flight attendant's voice you hear during the flight was generated with artificial intelligence (text-to-speech). It is not a recording of a real person and does not imitate anyone."],
+      ["Why we say it","We want you to know which content is artificial, in line with the transparency principles in Article 50 of Regulation (EU) 2024/1689 (AI Act)."],
+      ["Questions","Write to collab.dalvicouple@outlook.com."]
     ] }
   },
   it: {
@@ -84,6 +89,11 @@
       ["Se è inadempiente il cliente","Se il contratto viene risolto per un inadempimento del cliente, ho diritto all’intero compenso se il lavoro è stato completato, oppure a una parte proporzionale, comunque non inferiore al 50% del compenso totale."],
       ["Forza maggiore","Se un evento fuori dal nostro controllo dura più di 30 giorni e una delle parti recede, ho diritto a un pagamento proporzionale al lavoro svolto fino a quella data."],
       ["Come richiederlo","Scrivi a collab.dalvicouple@outlook.com indicando il nome del progetto e il motivo della richiesta."]
+    ] },
+    ai: { h: "Uso dell'IA", s: [
+      ["Voce generata con l'IA","La voce della hostess che senti durante il volo è stata generata con l'intelligenza artificiale (sintesi vocale). Non è la registrazione di una persona reale e non imita nessuno."],
+      ["Perché lo diciamo","Vogliamo che tu sappia quali contenuti sono artificiali, in linea con i principi di trasparenza dell'articolo 50 del Regolamento (UE) 2024/1689 (AI Act)."],
+      ["Domande","Scrivi a collab.dalvicouple@outlook.com."]
     ] }
   } };
   const main = document.querySelector("main"), land = document.querySelector(".land"), page = document.querySelector(".legal"), body = page.querySelector(".legal__body"); let cur = null, y = 0;

@@ -25,7 +25,7 @@
 .pin{position:absolute;left:0;top:0;opacity:0;transition:opacity .3s}
 .pin button{position:absolute;translate:-50% -50%;width:2.75rem;height:2.75rem;display:grid;place-items:center;color:#fff}
 .pin i{width:.8rem;height:.8rem;border-radius:50%;background:#fff6f0;box-shadow:0 0 0 3px var(--bordeaux),0 2px 10px rgb(0 0 0/.5);transition:scale .3s var(--ease)}.pin button:hover i{scale:1.4}
-.pin span{position:absolute;left:2.4rem;top:50%;translate:0 -50%;white-space:nowrap;font-weight:700;font-size:1rem;text-shadow:0 1px 8px rgb(20 2 8/.9),0 0 2px rgb(20 2 8/.9)}.pin.l span{left:auto;right:2.4rem}
+.pin span{transition:opacity .25s;position:absolute;left:2.4rem;top:50%;translate:0 -50%;white-space:nowrap;font-weight:700;font-size:1rem;text-shadow:0 1px 8px rgb(20 2 8/.9),0 0 2px rgb(20 2 8/.9)}.pin.l span{left:auto;right:2.4rem}
 .pin.on i{background:#ffd9d2;box-shadow:0 0 0 4px #fff,0 0 0 8px var(--bordeaux),0 4px 18px rgb(0 0 0/.55)}
 .pin.on button::before,.pin.on button::after{content:"";position:absolute;inset:-.4rem;border-radius:50%;border:2.5px solid #fff;animation:ping 2.6s var(--ease) infinite}.pin.on button::after{animation-delay:1.3s}
 @keyframes ping{from{scale:.4;opacity:1}to{scale:3.1;opacity:0}}
@@ -43,12 +43,14 @@
 
 /* Video del luogo */
 .clip{position:relative;display:block;width:100%;aspect-ratio:9/16;border-radius:22px;overflow:hidden;background:var(--must);box-shadow:0 24px 60px -18px rgb(40 4 14/.6)}.clip.wide{aspect-ratio:16/9}
-.clip img,.clip video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .6s var(--ease)}.clip:hover img,.clip:hover video{transform:scale(1.03)}
-.clip video,.clip iframe{opacity:0;transition:opacity .4s,transform .6s var(--ease)}.clip.playing video,.clip.playing iframe{opacity:1}.clip iframe{position:absolute;left:0;top:-20%;width:100%;height:140%;border:0;pointer-events:none}
-.clip>b{position:absolute;left:0;right:0;bottom:0;padding:3rem 1.1rem 1rem;text-align:left;line-height:1.2;font-size:1.0625rem;color:#fff;background:linear-gradient(transparent,rgb(58 11 24/.9));text-wrap:balance}.clip small{display:block;font-size:1rem;font-weight:500}
-.clips{--w:min(17vw,31svh);position:absolute;z-index:4;right:var(--pad);top:50%;translate:0 -50%;width:var(--w);display:grid;gap:.9rem;opacity:0;visibility:hidden;scale:.92;transition:opacity .3s,scale .6s var(--ease),visibility 0s .3s}
+.clip .row__open>*{transition:transform .6s var(--ease)}.clip .row__open:hover>*{transform:scale(1.03)}.clip .row__snd,.land .row__snd{right:auto;left:.75rem}
+
+/* --v = larghezza di un verticale, uguale in tutte le destinazioni; un orizzontale ha la stessa misura, girata */
+.clips{--v:min(16vw,28.8svh);--w:var(--v);position:absolute;z-index:4;right:var(--pad);top:50%;translate:0 -50%;width:var(--w);display:grid;gap:.9rem;opacity:0;visibility:hidden;scale:.92;transition:opacity .3s,scale .6s var(--ease),visibility 0s .3s}
 .clips.on{opacity:1;visibility:visible;scale:1;transition-delay:.25s,.25s,0s}
-.clips.one-wide{--w:min(27vw,60svh)}.clips.duo{--w:min(29vw,56svh);grid-template-columns:1fr 1fr}.clips.duo .clip:last-child{margin-top:2.5rem}
+.clips.one-wide{--w:calc(var(--v)*16/9)}.clips.duo{--w:calc(2*var(--v) + .9rem);grid-template-columns:1fr 1fr}.clips.duo .clip:last-child{margin-top:2.5rem}
+/* un orizzontale e un verticale affiancati: l'orizzontale scende un po' sotto il verticale, come i due video di Mauritius, e resta lontano dai segnaposto */
+@media (min-width:861px) and (orientation:landscape),(max-height:500px) and (orientation:landscape){.clips.mix{width:auto;grid-template-columns:auto auto;align-items:end}.clips.mix .clip{width:var(--v)}.clips.mix .clip.wide{width:calc(var(--v)*16/9);margin-bottom:-3.4rem}}
 
 /* Timbri del passaporto */
 .stamp{display:grid;place-content:center;justify-items:center;text-align:center;color:var(--hand-c);border:3px solid;outline:1.5px solid;outline-offset:-9px;padding:.9rem 1.1rem;line-height:1;font-stretch:80%;rotate:-7deg;min-width:7.6rem;min-height:5.4rem;border-radius:12px;opacity:.92}
@@ -94,14 +96,15 @@
 .leg svg{position:absolute;left:calc(var(--p,0)*100%);top:50%;width:1.7rem;translate:-50% -50%}
 
 /* Comandi */
-.bar{position:absolute;z-index:5;left:var(--pad);right:var(--pad);bottom:clamp(1.1rem,3.2svh,2rem);display:flex;align-items:center;gap:.4rem clamp(.75rem,1.6vw,1.6rem)}
+.bar{position:absolute;z-index:5;left:var(--pad);right:var(--pad);bottom:clamp(1.1rem,3.2svh,2rem);display:flex;align-items:flex-end;gap:.4rem clamp(.75rem,1.6vw,1.6rem)}
+.bar__side{display:grid;justify-items:end;gap:.35rem}.bar .simple{margin-right:calc(-1.1rem - 1.5px);padding:0 1.1rem;border:1.5px solid rgb(from currentColor r g b/.4);border-radius:var(--r-btn);opacity:.75}.bar .simple span+span{display:none}
 .bar ol{display:flex;list-style:none;gap:clamp(.75rem,1.6vw,1.6rem);margin-right:auto}
 .bar button,.bar a{min-height:2.75rem;font-weight:700;opacity:.78;transition:opacity .2s;text-decoration:none;display:inline-flex;align-items:center;gap:.5rem;white-space:nowrap}.bar button:hover,.bar a:hover,.bar [aria-current=true]{opacity:1}
 .bar ol button{background:linear-gradient(currentColor,currentColor) 0 84%/0 3px no-repeat;transition:background-size .5s var(--ease),opacity .2s}.bar ol [aria-current=true]{background-size:100% 3px}
 
 
 /* Senza 3D: la Terra come immagine */
-.no3d .stage canvas{display:none}.flat{display:none}.no3d .flat{display:block;position:absolute;z-index:1;left:var(--cx);top:var(--cy);width:calc(var(--r)*2);height:calc(var(--r)*2);translate:-50% -50%;border-radius:50%;background:url(../globe/day.jpg) 0 40%/400% 200%;box-shadow:inset -40px -30px 90px rgb(20 4 12/.75);transition:background-position 1s var(--ease)}
+.no3d .stage canvas{display:none}.flat{display:none}.no3d .flat{display:block;position:absolute;z-index:1;left:var(--cx);top:var(--cy);width:calc(var(--r)*2);height:calc(var(--r)*2);translate:-50% -50%;border-radius:50%;background:url(../globe/day-m.webp) 0 40%/400% 200%;box-shadow:inset -40px -30px 90px rgb(20 4 12/.75);transition:background-position 1s var(--ease)}
 
 @media (max-width:860px) and (min-height:501px),(orientation:portrait){
   .stage{--cx:50%;--cy:37%;--r:min(27svh,46vw)}
@@ -109,28 +112,34 @@
   .place,.flight{bottom:clamp(5.2rem,11svh,7rem);width:calc(100% - var(--pad)*2)}
   .place h3{font-size:clamp(3.4rem,17.5vw,8rem)}.place h2{font-size:clamp(2.7rem,12vw,6rem);max-width:none}
   .place__note{font-size:clamp(1.7rem,8vw,3.4rem)}.place__info{max-width:none;font-size:1.0625rem;line-height:1.4}
-  .clips,.clips.duo,.clips.one-wide{--w:auto;top:auto;right:var(--pad);left:var(--pad);translate:none;bottom:calc(clamp(5.2rem,11svh,7rem) + 14.9rem);display:flex;align-items:flex-end;gap:.6rem;pointer-events:none}.clips .clip{pointer-events:auto;flex:none;width:min(5.6rem,11.5svh);border-radius:14px;margin:0!important}.clips .clip.wide{width:8.4rem}.clips .clip>b{display:none}
+  .clips,.clips.duo,.clips.mix,.clips.one-wide{--w:auto;top:auto;right:var(--pad);left:var(--pad);translate:none;bottom:calc(clamp(5.2rem,11svh,7rem) + 14.9rem);display:flex;align-items:flex-end;gap:.6rem;pointer-events:none}.clips .clip,.clips.mix .clip:not(.wide){pointer-events:auto;flex:none;width:min(7rem,13.6svh);border-radius:14px;margin:0!important}.clips .clip.wide{width:min(14rem,27svh)}.clips .row__snd{left:.35rem;bottom:.35rem}
   .stage[data-s=start] .pin:first-child span{display:none}
   .stamp.big{background:color-mix(in srgb,var(--g2) 78%,transparent);left:auto;right:var(--pad);top:auto;bottom:calc(clamp(5.2rem,11svh,7rem) + 15.4rem);scale:.86;transform-origin:100% 100%;translate:0 0}
   .place__all{margin-top:.9rem;min-height:2.75rem}.place[data-k=end]{width:calc(100% - var(--pad)*2)}.album{gap:.5rem;margin-top:1.1rem}.album .stamp{padding:.5rem .45rem}.album .stamp b{font-size:1rem}.album .stamp span{display:none}
   .flight{width:auto;right:var(--pad)}.belts{--h:6.2rem;top:17svh}
   .bar{gap:.25rem 1rem}.bar ol{gap:0;flex:1}.bar ol li{flex:1}.bar ol button{width:100%;min-height:2.75rem;font-size:0;background-position:50% 50%;background-size:62% 3px;opacity:.38}.bar ol [aria-current=true]{background-size:100% 5px;opacity:1}
-  .bar .skipfly{display:none}
+  .bar .skipfly{display:none}.bar{align-items:center}.bar .simple{margin-right:0;padding:0 .8rem}.bar .simple span{display:none}.bar .simple span+span{display:inline}
 }
+@media (max-width:599px) and (orientation:portrait) and (max-height:700px){.clips .clip,.clips.mix .clip:not(.wide){width:min(5.6rem,11.5svh)}.clips .clip.wide{width:9.5rem}}
+/* tablet in verticale: il titolo è più grande, miniature e timbro salgono */
+@media (min-width:600px) and (max-width:860px) and (min-height:501px),(min-width:600px) and (orientation:portrait){.clips,.clips.duo,.clips.mix,.clips.one-wide{bottom:calc(clamp(5.2rem,11svh,7rem) + 20.5rem)}.clips .clip,.clips.mix .clip:not(.wide){width:min(10rem,13.6svh)}.clips .clip.wide{width:min(20rem,27svh)}.stamp.big{bottom:calc(clamp(5.2rem,11svh,7rem) + 20rem)}}
 @media (max-height:640px) and (orientation:landscape){.place h3{font-size:clamp(3rem,19svh,6rem)}.place,.flight{bottom:4.4rem}.place__info{margin-top:.3rem}}
 
 /* Pagina del luogo */
-.land{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.1fr);gap:clamp(1.5rem,4vw,4.5rem);padding:calc(var(--head) + 1.5rem) var(--pad) 5rem;min-height:100svh;background:linear-gradient(118deg,#fffdfb,var(--cream) 45%,var(--rose))}
-.land__side{position:sticky;top:calc(var(--head) + 1.5rem);align-self:start;display:grid;justify-items:start}
-.land h1{font-size:clamp(3.2rem,6.4vw,7rem);margin:clamp(1.5rem,7svh,4.5rem) 0 0 -.04em;outline:0}.land__note{font-size:clamp(1.9rem,3vw,3.2rem);color:var(--bordeaux)}.land__n{margin:1.2rem 0 1.6rem;font-size:1.25rem;font-weight:600}
-.land__grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(.75rem,1.4vw,1.5rem)}.land__grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}.land .clip{box-shadow:none}.land .clip>b{font-size:1.125rem}
-@media (max-width:860px){.land{grid-template-columns:1fr;gap:1.5rem}.land__side{position:static}.land h1{margin-top:1rem}.land__grid,.land__grid.two{grid-template-columns:1fr 1fr}.land__grid.odd .clip:first-child{grid-column:span 2;aspect-ratio:1}.land .clip>b{padding:2.5rem .8rem .8rem;font-size:1rem}}
+/* position:relative serve all'alone del puntatore: senza, copre solo la prima schermata */
+.land{position:relative;display:grid;grid-template-columns:minmax(17rem,.36fr) minmax(0,1fr);gap:clamp(2rem,3.4vw,4rem);padding:calc(var(--head) + 1.5rem) var(--pad) 5rem;min-height:100svh;background:linear-gradient(118deg,#fffdfb,var(--cream) 45%,var(--rose))}
+/* il menu resta leggibile quando i video gli passano sotto */
+body:has(.land:not([hidden])) .top::before{content:"";position:absolute;z-index:-1;inset:0 0 -1.25rem;background:linear-gradient(rgb(255 249 245/.97) 72%,rgb(255 249 245/0));pointer-events:none;opacity:0;transition:opacity .25s}.top.under::before{opacity:1!important}
+.land__side{align-self:stretch}
+.land h1{font-size:clamp(3rem,5.2vw,5.5rem);margin:clamp(1.5rem,7svh,4.5rem) 0 0 -.04em;outline:0}.land__note{font-size:clamp(1.9rem,3vw,3.2rem);color:var(--bordeaux)}.land__next{margin-top:1.8rem}
+@media (max-width:960px){.land{grid-template-columns:minmax(0,1fr);gap:1.5rem;align-content:start}.land h1{margin-top:1rem}}
+@media (orientation:landscape) and (max-height:500px) and (min-width:560px){.land{grid-template-columns:minmax(0,.8fr) minmax(0,1fr)}.land h1{margin-top:.5rem;font-size:2.75rem}.land__next{margin-top:.9rem}}
 .pins{transition:opacity .4s}.boarding .pins{opacity:0}
 
 /* Telefono in orizzontale: stessa disposizione del computer, più compatta */
 @media (orientation:landscape) and (max-height:500px){
   .place,.flight{bottom:3.6rem;width:46vw}.place h2{font-size:2.3rem;max-width:42vw}.place h3{font-size:clamp(2.4rem,15svh,4rem)}.place__note{font-size:1.5rem}.place__info{font-size:1rem;margin-top:.35rem;line-height:1.35}.place__do,.place__all{margin-top:.7rem}.place .btn{min-height:2.75rem;padding-block:.4rem}
-  .stamp.big,.album{display:none}.clips.duo{--w:min(34vw,64svh)}.clips{margin-top:.6rem}.clip>b{display:none}
-  .flight b{font-size:2.2rem}.leg{margin-top:.6rem}.bar{bottom:.35rem;gap:.2rem .9rem}.bar ol{gap:.9rem}.bar .skipfly{display:none}.belts{--h:5rem;top:3.6rem}
+  .stamp.big,.album{display:none}.clips{--v:min(16.5vw,31svh);margin-top:.6rem}.clips.mix .clip.wide{margin-bottom:-1rem}
+  .flight b{font-size:2.2rem}.leg{margin-top:.6rem}.bar{bottom:.35rem;gap:.2rem .9rem;align-items:center}.bar ol{gap:.9rem}.bar .skipfly{display:none}.bar .simple{margin-right:0}.belts{--h:5rem;top:3.6rem}
 }
 @media (max-width:340px){.stamp.big{display:none}}
