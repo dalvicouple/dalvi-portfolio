@@ -52,3 +52,4 @@ body:has(.cover.focus) .top:not(.ghost){color:var(--milk)}body:has(.cover.focus)
 @media (orientation:portrait){:lang(it) .cover__tag{margin-top:.6rem;white-space:nowrap;max-width:none;font-size:min(4.4vw,3svh)}}
 @media (orientation:landscape) and (max-height:500px){:lang(it) .cover__tag{margin-top:.4rem;font-size:1.2rem;max-width:none;white-space:nowrap}}
 @media (orientation:portrait){.cover__text{grid-template-columns:minmax(0,1fr)}}
+@media (orientation:portrait) and (max-width:430px){:lang(it) .cover__say p{font-size:1rem}}
