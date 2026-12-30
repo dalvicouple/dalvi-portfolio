@@ -1,11 +1,14 @@
 /* Apertura: la foto occupa lo schermo e, scorrendo, rimpicciolisce fino a diventare la foto del biglietto.
    Il ritaglio è fatto con tre cornici che si spostano (destra+alto, sinistra, basso): solo transform, quindi nulla viene ridisegnato e il movimento resta fluido.
-   Dentro il ritaglio c'è anche una copia chiara dei testi: il titolo cambia colore dove la foto lo copre. */
+   Dentro il ritaglio c'è anche una copia chiara dei testi e della testata: titolo, logo e menu cambiano colore esattamente dove passa il bordo della foto.
+   Mentre la foto si muove la testata vera è trasparente (resta cliccabile) e si vedono le due copie: scura sotto la foto, chiara sopra. */
 const COVER = (() => {
   "use strict";
   const sec = document.querySelector(".cover"), $ = (s) => sec.querySelector(s), pin = $(".cover__pin"), pic = $(".cover__pic"), [img, soft] = pic.children, cuts = [0, 1, 2, 3].map((i) => Object.assign(document.createElement("div"), { className: "cut c" + i })), slot = $(".slot"), pass = $(".cover__pass"), calm = SITE.calm;
   const lite = $(".cover__text").cloneNode(true); lite.className += " lite"; lite.setAttribute("aria-hidden", "true"); lite.inert = true; cuts.reduce((a, b) => (a.append(b), b)); const under = soft.cloneNode(); cuts[3].append(under, img, soft, lite); // under = la stessa sfocatura sotto la foto: riempie il lato sinistro finché il riquadro non si è chiuso
   pic.append(cuts[0]);
+  const head = document.querySelector(".top"), ghost = (cls) => { const g = head.cloneNode(true); g.className = "top ghost " + cls; g.removeAttribute("data-tone"); g.setAttribute("aria-hidden", "true"); g.inert = true; return g; };
+  lite.append(ghost("milk")); pin.insertBefore(ghost("ink"), $(".cover__text"));
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), mix = (a, b, t) => a + (b - a) * t, ease = (t) => t * t * (3 - 2 * t);
   /* Foto intera e nitida (w, h; at = punto dei volti, 0-1). Sopra c'è uno strato sfocato che la prolunga di ext px verso il testo e svanisce mentre la foto entra nel biglietto. */
   const S = { w: 1512, h: 2016, at: [0.415, 0.36], ext: 1000, view: 2362 }; // view = px di foto visibili in larghezza
@@ -17,7 +20,7 @@ const COVER = (() => {
   /* posizione della foto a tutto schermo: con lo strato sfocato copre lo schermo e porta i volti nel punto (tx, ty) */
   const fit = (tx, ty, zoom) => { const all = S.w + S.ext, s = Math.max(W / S.view, (H + R) / S.h) * zoom, x = clamp(W * tx - (S.ext + S.w * S.at[0]) * s, W - all * s, 0); return { s, x: x + S.ext * s, y: clamp(H * ty - S.h * S.at[1] * s, H - S.h * s, -R) }; };
   function measure() {
-    W = pin.clientWidth; H = innerHeight; const tall = W < 861 && H > W, full = { x: 0, y: 0, w: W, h: H }; let n = slot, x = 0, y = 0; while (n && n !== pin) { x += n.offsetLeft; y += n.offsetTop; n = n.offsetParent; }
+    W = pin.clientWidth; H = innerHeight; const tall = W < 861 && H > W; let n = slot, x = 0, y = 0; while (n && n !== pin) { x += n.offsetLeft; y += n.offsetTop; n = n.offsetParent; }
     const s = { x, y, w: slot.offsetWidth, h: slot.offsetHeight }, wide = s.w > s.h * 1.15, c = Math.max(s.w / S.w, s.h / S.h) * (wide ? 1.12 : 1); // nel biglietto: solo la foto originale
     box = { s, a: tall ? fit(0.5, 0.62, 1.66) : fit(0.67, 0.325, 1), b: { s: c, x: s.x + clamp(s.w * 0.5 - S.w * S.at[0] * c, s.w - S.w * c, 0), y: s.y + clamp(s.h * (wide ? 0.42 : 0.44) - S.h * S.at[1] * c, s.h - S.h * c, 0) }, ty: [tall ? 0.6 : 0.42, wide ? 0.42 : 0.44] };
     slot.style.setProperty("--shot", `${S.w * c}px ${S.h * c}px`); slot.style.backgroundImage = `url("${img.src}")`; slot.style.backgroundPosition = `${box.b.x - s.x}px ${box.b.y - s.y}px`;
@@ -31,6 +34,7 @@ const COVER = (() => {
     const m = mix(a.s, b.s, k), c = m * z, x = mix(a.x, b.x, k) - S.w * S.at[0] * (c - m), y = mix(a.y, b.y, k) - S.h * S.at[1] * (c - m);
     img.style.transform = `translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0) scale(${c.toFixed(5)})`; under.style.transform = soft.style.transform = `translate3d(${(x - S.ext * c).toFixed(2)}px,${y.toFixed(2)}px,0) scale(${c.toFixed(5)})`; soft.style.opacity = (1 - ease(clamp((k - 0.92) / 0.079))).toFixed(3);
     sec.classList.toggle("done", P > 0.9995); sec.classList.toggle("near", P > 0.05); sec.classList.toggle("fly", !!play);
+    const swap = P > 0.0005 && P <= 0.9995; sec.classList.toggle("swap", swap); head.classList.toggle("swap", swap);
     const tone = t < 40 ? "dark" : "light"; if (sec.dataset.tone !== tone) { sec.dataset.tone = tone; document.dispatchEvent(new Event("site:tone")); }
   }
   function frame(t) {

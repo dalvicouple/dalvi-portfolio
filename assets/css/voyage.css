@@ -115,7 +115,7 @@
   .clips,.clips.duo,.clips.mix,.clips.one-wide{--w:auto;top:auto;right:var(--pad);left:var(--pad);translate:none;bottom:calc(clamp(5.2rem,11svh,7rem) + 14.9rem);display:flex;align-items:flex-end;gap:.6rem;pointer-events:none}.clips .clip,.clips.mix .clip:not(.wide){pointer-events:auto;flex:none;width:min(7rem,13.6svh);border-radius:14px;margin:0!important}.clips .clip.wide{width:min(14rem,27svh)}.clips .row__snd{left:.35rem;bottom:.35rem}
   .stage[data-s=start] .pin:first-child span{display:none}
   .stamp.big{background:color-mix(in srgb,var(--g2) 78%,transparent);left:auto;right:var(--pad);top:auto;bottom:calc(clamp(5.2rem,11svh,7rem) + 15.4rem);scale:.86;transform-origin:100% 100%;translate:0 0}
-  .place__all{margin-top:.9rem;min-height:2.75rem}.place[data-k=end]{width:calc(100% - var(--pad)*2)}.album{gap:.5rem;margin-top:1.1rem}.album .stamp{padding:.5rem .45rem}.album .stamp b{font-size:1rem}.album .stamp span{display:none}
+  .place>.place__all{margin-top:.9rem;min-height:2.75rem;padding-inline:.9rem;font-size:min(1rem,4vw)}.place[data-k=end]{width:calc(100% - var(--pad)*2)}.album{gap:.5rem;margin-top:1.1rem}.album .stamp{padding:.5rem .45rem}.album .stamp b{font-size:1rem}.album .stamp span{display:none}
   .flight{width:auto;right:var(--pad)}.belts{--h:6.2rem;top:17svh}
   .bar{gap:.25rem 1rem}.bar ol{gap:0;flex:1}.bar ol li{flex:1}.bar ol button{width:100%;min-height:2.75rem;font-size:0;background-position:50% 50%;background-size:62% 3px;opacity:.38}.bar ol [aria-current=true]{background-size:100% 5px;opacity:1}
   .bar .skipfly{display:none}.bar{align-items:center}.bar .simple{margin-right:0;padding:0 .8rem}.bar .simple span{display:none}.bar .simple span+span{display:inline}
@@ -143,3 +143,7 @@ body:has(.land:not([hidden])) .top::before{content:"";position:absolute;z-index:
   .flight b{font-size:2.2rem}.leg{margin-top:.6rem}.bar{bottom:.35rem;gap:.2rem .9rem;align-items:center}.bar ol{gap:.9rem}.bar .skipfly{display:none}.bar .simple{margin-right:0}.belts{--h:5rem;top:3.6rem}
 }
 @media (max-width:340px){.stamp.big{display:none}}
+/* "Allacciate le cinture di sicurezza" è più lungo dell'inglese: titolo più piccolo su schermi larghi, sempre sotto la cintura. Frasi a mano su righe equilibrate. */
+.place__note{text-wrap:balance}
+@media (min-width:861px) and (min-height:501px){:lang(it) .place[data-k=start] h2{max-width:29vw;font-size:clamp(2.6rem,min(5.2vw,9.3svh),5.8rem)}:lang(it) .place[data-k=start] h2 .hand{display:block}}
+:lang(it) .place[data-k=start] h2 .hand{display:block;margin-top:.24em}

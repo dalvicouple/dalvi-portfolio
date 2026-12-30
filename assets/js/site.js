@@ -1,4 +1,4 @@
-/* Parti comuni: lingua, testata che cambia colore, schede e lettore video. */
+/* Parti comuni: lingua, testata che cambia colore, domande e video in pagina. */
 (() => {
   "use strict";
   const root = document.documentElement, top = document.querySelector(".top"), $$ = (s) => [...document.querySelectorAll(s)], base = (document.body.dataset.root || "") + "assets/";
@@ -42,6 +42,14 @@
 
   const tones = $$("[data-tone]").filter((e) => e !== top);
   const tone = () => { const e = tones.find((x) => { const r = x.getBoundingClientRect(); return r.top <= 38 && r.bottom > 38; }); top.dataset.tone = e ? e.dataset.tone : "light"; };
+  /* Testata: ferma sull'apertura; dalla seconda schermata in poi sparisce scorrendo in giù e torna scorrendo in su. Con la tastiera torna sempre. */
+  const hero = document.querySelector(".cover"), bar = { y: scrollY, from: scrollY };
+  addEventListener("scroll", () => {
+    const y = Math.min(Math.max(0, scrollY), root.scrollHeight - innerHeight), first = hero.offsetHeight ? hero.offsetHeight - innerHeight + 2 : 40;
+    if ((y - bar.y) * (bar.y - bar.from) < 0) bar.from = bar.y; bar.y = y;
+    if (y <= first) top.classList.remove("away"); else if (Math.abs(y - bar.from) > 8) top.classList.toggle("away", y > bar.from && !top.contains(document.activeElement?.matches(":focus-visible") ? document.activeElement : null));
+  }, { passive: true });
+  top.addEventListener("focusin", (e) => { if (e.target.matches(":focus-visible")) top.classList.remove("away"); });
   addEventListener("scroll", tone, { passive: true }); document.addEventListener("site:tone", tone);
 
   /* Un video in pagina, uguale ovunque: gira da solo, in loop e senza audio, finché è sullo schermo (go e stop). Non si apre mai a schermo intero.

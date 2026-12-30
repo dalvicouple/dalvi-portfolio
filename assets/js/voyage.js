@@ -14,7 +14,7 @@
   /* ---- Testi, schede, segnaposto, timbri ---- */
   const places = new Map(), byId = (id) => VIDEOS.find((v) => v.yt === id);
   STOPS.forEach((s, i) => {
-    const a = document.createElement("article"); a.className = "place"; a.dataset.k = s.k; a.innerHTML = '<h3><span></span></h3><p class="place__note hand"></p><p class="place__info"></p>' + (SITE.more(s) ? `<a class="btn place__all" href="#${s.slug}"></a>` : ""); stage.append(a);
+    const a = document.createElement("article"); a.className = "place"; a.dataset.k = s.k; a.innerHTML = '<h3><span></span></h3><p class="place__note hand"></p>' + (SITE.more(s) ? `<a class="btn place__all" href="#${s.slug}"></a>` : ""); stage.append(a);
     const li = document.createElement("li"), b = document.createElement("button"); b.type = "button"; b.addEventListener("click", () => { SOUND.tap(); jump(i + 1); }); li.append(b); list.append(li); s.btn = b;
     const st = document.createElement("button"); st.type = "button"; st.className = "stamp s-" + s.k; st.innerHTML = `<b>${s.code}</b><span></span>`; st.addEventListener("click", () => { SOUND.tap(); jump(i + 1); }); album.append(st); s.st = st;
   });
@@ -26,7 +26,7 @@
   let city = null;
   function words() {
     const l = SITE.lang; [...hello.children].forEach((e, i) => (e.textContent = SITE.t("hello")[i]));
-    STOPS.forEach((s) => { const p = places.get(s.k), all = p.querySelector(".place__all"); p.querySelector("h3 span").textContent = s[l]; p.querySelector(".place__note").textContent = s.note[l]; const f = p.querySelector(".place__info"); f.hidden = !s.info; if (s.info) f.textContent = s.info[l]; if (all) all.textContent = SITE.t("all"); s.btn.textContent = s[l]; s.st.lastChild.textContent = s[l]; });
+    STOPS.forEach((s) => { const p = places.get(s.k), all = p.querySelector(".place__all"); p.querySelector("h3 span").textContent = s[l]; p.querySelector(".place__note").textContent = s.note[l]; if (all) all.textContent = SITE.t("all") + " - " + s[l].toUpperCase(); s.btn.textContent = s[l]; s.st.lastChild.textContent = s[l]; });
     pins.forEach((p) => { p.e.querySelector("span").textContent = p.s[l]; p.e.firstChild.setAttribute("aria-label", p.s[l]); });
     let n = 0; sec.querySelectorAll(".place[data-k=start] h2 > span").forEach((e) => { const w = e.textContent.split(" "); e.replaceChildren(...w.flatMap((x, i) => { const o = document.createElement("i"), s = document.createElement("s"); s.textContent = x; s.style.setProperty("--i", n++); o.append(s); return i < w.length - 1 ? [o, " "] : [o]; })); }); legName = ""; if (at > 0 && at <= N) { inkStamp(STOPS[at - 1], false); setClips(); }
   }
@@ -180,7 +180,7 @@
     if (renderer && real < 0.25) { count++; if (real > 0.026) slow++; if (count === 90) { if (slow > 45 && quality > 0.55) { quality *= 0.8; size(); } count = slow = 0; } }
     const s = where(); // la posizione insegue lo scroll come una molla smorzata: anche la velocità cambia in modo continuo, senza scatti a ogni tacca della rotella
     if (calm.matches) sL = Math.round(s); else if (!glid) { const w = 11, x = sL - s, k = (vel + w * x) * dt, q = Math.exp(-w * dt); sL = s + (x + k) * q; vel = (vel - w * k) * q; if (Math.abs(s - sL) < 0.0002 && Math.abs(vel) < 0.002) { sL = s; vel = 0; } }
-    let a, b, t; // da dove, a dove, a che punto. Tornando indietro partenza e arrivo si scambiano: aereo, rotta e chilometri seguono il verso vero
+    let a, b, t; // da dove, a dove, a che punto. Tornando indietro partenza e arrivo si scambiano: aereo e rotta seguono il verso vero
     if (ghost) { a = ghost.a; b = ghost.b; t = cruise(clamp((now - ghost.t0) / ghost.ms)); rev = b < a; if (t >= 1) { ghost = null; t = 1; landed = now; } }
     else { a = Math.min(LAST - 1, Math.floor(sL)); b = a + 1; t = clamp((sL - a - 0.02) / 0.96); rev = dir < 0; if (rev) { [a, b] = [b, a]; t = 1 - t; } }
     const e = clamp(t), A = TAPPE[a], B = TAPPE[b], r = route(a, b), travel = r.om > 0.001, mid = Math.sin(Math.PI * e);

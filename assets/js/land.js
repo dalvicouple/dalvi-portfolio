@@ -1,7 +1,7 @@
 /* Pagina di un luogo (#mauritius, #italy): tutti i video girati lì. Esiste per ogni tappa che ha più video di quelli mostrati all'arrivo. Nella modalità semplice non c'è: si va a Viaggi. */
 (() => {
   "use strict";
-  const main = document.querySelector("main"), land = document.querySelector(".land"), foot = document.querySelector(".foot"), grid = land.querySelector(".mosaic"), $ = (s) => land.querySelector(s); let cur = null, then = null;
+  const main = document.querySelector("main"), land = document.querySelector(".land"), grid = land.querySelector(".mosaic"), $ = (s) => land.querySelector(s); let cur = null, then = null;
   const eye = new IntersectionObserver((es) => es.forEach((e) => e.target[e.intersectionRatio >= 0.25 ? "go" : "stop"]()), { threshold: [0, 0.25] }); // i video partono da soli quando si vedono
   const cards = () => grid.querySelectorAll(".row__vid"), clear = () => { eye.disconnect(); cards().forEach((c) => c.stop()); };
   const find = () => { const h = location.hash.slice(1), s = STOPS.find((x) => x.slug === h); if (s && SITE.calm.matches) location.replace("#travel"); return s && !SITE.calm.matches && SITE.more(s) ? s : null; };

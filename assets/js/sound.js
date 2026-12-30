@@ -1,5 +1,5 @@
 /* Suoni del volo, spenti finché il visitatore non accende l'audio. Motore, campanello, timbro, strappo e onde di Mauritius sono creati dal browser.
-   Annunci: assets/voice/<lingua>-<nome>.mp3. Sottofondi dei luoghi: assets/ambient/<gr|cz|be|it>.mp3. Per cambiarne uno basta sostituire il file.
+   Annunci registrati da Alvita (inglese) e Davide (italiano): assets/voice/<lingua>-<nome>.mp3; i tempi del decollo sono in HELLO e CUES (data.js). Sottofondi dei luoghi: assets/ambient/<gr|cz|be|it>.mp3. Per cambiarne uno basta sostituire il file.
    Musiche di dominio pubblico: Karagouna (danza greca), tema della Moldava (Smetana), Reuzelied (canto fiammingo), Santa Lucia (Napoli). */
 (() => {
   "use strict";
@@ -18,7 +18,7 @@
   function build() {
     const A = window.AudioContext || window.webkitAudioContext; if (!A) return false;
     ctx = new A(); out = ctx.createGain(); out.gain.value = 0; const limit = ctx.createDynamicsCompressor(); limit.threshold.value = -9; limit.ratio.value = 8; out.connect(limit).connect(ctx.destination);
-    eng = engine(ctx, out); window.SOUND.tap_ = limit;
+    eng = engine(ctx, out);
     const s = burstSrc(4, true), f = ctx.createBiquadFilter(), swell = ctx.createGain(), lfo = ctx.createOscillator(), d = ctx.createGain(); sea = ctx.createGain(); sea.gain.value = 0; f.type = "lowpass"; f.frequency.value = 750; swell.gain.value = 0.5; lfo.frequency.value = 0.13; d.gain.value = 0.42; lfo.connect(d).connect(swell.gain); lfo.start(); s.connect(f).connect(swell).connect(sea).connect(out); s.start();
     return true;
   }
@@ -35,14 +35,17 @@
     load(k).then((buf) => { if (!buf || amb !== me) return; const s = (me.s = ctx.createBufferSource()); s.buffer = buf; s.loop = true; s.loopStart = 0.15; s.loopEnd = buf.duration - 0.35; s.connect(me.g); s.start(0, 0.15); ease(me.g.gain, LOUD * duck, 0.7); }); // il file ripete il suo inizio in coda: il giro non si sente
   }
   function around() { if (!ctx) return; ease(sea.gain, on && here === "mu" ? 0.16 : 0, 0.8); tune(on && TUNES.includes(here) ? here : null); }
+  /* I browser permettono l'audio solo dopo un clic, un tocco o un tasto: chi parte scorrendo vola in silenzio e il suono entra alla prima azione. */
+  let acted = false, wish = false; const locked = () => !(navigator.userActivation ? navigator.userActivation.hasBeenActive : acted);
+  for (const n of ["pointerup", "touchend", "click", "keydown"]) addEventListener(n, () => { acted = true; if (wish && !locked()) { wish = false; if (!SITE.mute) SOUND.set(true); } }, { capture: true, passive: true });
   window.SOUND = {
-    get on() { return on; }, get talking() { return !!talk; }, get log() { return log; }, get around() { return on ? here : null; },
-    set(v) { if (v && !ctx && !build()) return false; on = v; if (!ctx) return on; ctx.resume(); ease(out.gain, v ? 0.85 : 0, 0.1); if (v) load(SITE.lang + "-takeoff"); else this.hush(); around(); document.dispatchEvent(new Event("site:sound")); return on; },
+    get on() { return on; },
+    set(v) { wish = v && locked(); if (wish) return false; if (v && !ctx && !build()) return false; on = v; if (!ctx) return on; ctx.resume(); ease(out.gain, v ? 0.85 : 0, 0.1); if (v) load(SITE.lang + "-takeoff"); else this.hush(); around(); document.dispatchEvent(new Event("site:sound")); return on; },
     fly(level, pitch = 0.5) { if (level === last[0] && pitch === last[1]) return; last = [level, pitch]; if (ctx) eng(on ? level * duck : 0, pitch); },
-    chime() { if (!on) return; log.push("chime"); for (const [f, at] of [[784, 0], [622, 0.42]]) { note(f, at, 1.5, 0.2); note(f * 2, at, 0.8, 0.035); note(f * 3.01, at, 0.35, 0.012); } },
+    chime() { if (!on) return; for (const [f, at] of [[784, 0], [622, 0.42]]) { note(f, at, 1.5, 0.2); note(f * 2, at, 0.8, 0.035); note(f * 3.01, at, 0.35, 0.012); } },
     say(name, done, started) { // campanello, poi annuncio; se la hostess sta già parlando, aspetta
       if (!on) return; if (talk) { queue = [name, done, started]; return; }
-      const me = (talk = {}); this.chime(); dim(0.3); const file = SITE.lang + "-" + name; log.push(file); const at = ctx.currentTime + 1.15;
+      const me = (talk = {}); this.chime(); dim(0.3); const file = SITE.lang + "-" + name; const at = ctx.currentTime + 1.15;
       const end = () => { if (talk !== me) return; talk = null; dim(1); if (done) done(); if (queue) { const q = queue; queue = null; this.say(...q); } };
       load(file).then((buf) => { if (talk !== me) return; if (!buf) return void setTimeout(end, 1500); const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = buf; g.gain.value = 0.95; s.connect(g).connect(out); s.onended = end; const when = Math.max(at, ctx.currentTime); s.start(when); if (started) setTimeout(() => talk === me && started(), (when - ctx.currentTime) * 1000); me.src = s; me.gain = g; });
     },
@@ -53,6 +56,5 @@
     tear() { if (!on) return; for (let i = 0; i < 9; i++) burst(i * 0.045, 0.07, 2600 + i * 260, 0.22); },
     place(k, next) { here = k; around(); if (ctx && on && TUNES.includes(next)) load(next); } // sottofondo del luogo; next = da scaricare in anticipo
   };
-  const log = [];
   document.addEventListener("visibilitychange", () => { if (ctx) document.hidden ? ctx.suspend() : ctx.resume(); });
 })();

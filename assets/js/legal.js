@@ -1,8 +1,8 @@
-/* Privacy, termini e rimborsi: si aprono dal piè di pagina con #privacy, #terms, #refund, #ai. Testi del sito precedente, aggiornati a questo sito.
+/* Privacy, termini e rimborsi: si aprono dal piè di pagina con #privacy, #terms, #refund. Testi del sito precedente, aggiornati a questo sito.
    A ogni modifica aggiornare UPDATED. */
 (() => {
   "use strict";
-  const UPDATED = { en: "29 December 2026", it: "29 dicembre 2026" };
+  const UPDATED = { en: "30 December 2026", it: "30 dicembre 2026" };
   const LEGAL = {
   en: {
     privacy: { h: "Privacy & Cookie Policy", s: [
@@ -11,9 +11,9 @@
       ["Why I use it","To reply to your request and take steps you ask for before a contract is signed; to perform the contract once signed; to meet tax, accounting and other legal obligations; and, if needed, to establish or defend my legal rights. I do not use your data for automated decisions or profiling."],
       ["Legal bases","Pre-contractual and contractual needs (GDPR art. 6(1)(b)), legal obligations (art. 6(1)(c)) and my legitimate interest in keeping the site working and in protecting my rights (art. 6(1)(f))."],
       ["How long I keep it","Messages that do not lead to a collaboration are kept only as long as needed to handle your request. For clients, data is kept for the time strictly necessary to perform the contract and then for the periods required by tax, social security and civil law."],
-      ["Who receives it","Messages arrive in an Outlook mailbox (Microsoft). The site is hosted on GitHub Pages (GitHub, a Microsoft company). Some videos come from YouTube (Google). Providers receive only what they need to deliver their service, and I do not sell your data. Some providers are based outside the European Economic Area, for example in the United States; where this happens, transfers rely on the safeguards those providers adopt, such as the EU–US Data Privacy Framework or standard contractual clauses."],
+      ["Who receives it","Messages arrive in an Outlook mailbox (Microsoft). The site is hosted on GitHub Pages (GitHub, a Microsoft company). Providers receive only what they need to deliver their service, and I do not sell your data. Some providers are based outside the European Economic Area, for example in the United States; where this happens, transfers rely on the safeguards those providers adopt, such as the EU–US Data Privacy Framework or standard contractual clauses."],
       ["Clients and contracts","When we sign a contract, each of us acts as an independent data controller for the other party’s data, under the GDPR and Legislative Decree 196/2003, and uses it only for the contract and for legal obligations."],
-      ["Cookies and similar technologies","This website does not set cookies and has no analytics or advertising tools. It uses your browser’s local storage only to remember your choices: language, animations and sound. They stay on your device until you clear the site data. Fonts are hosted on this site. Some videos are embedded from YouTube in privacy-enhanced mode and may start, muted, when they appear on screen: YouTube then receives your IP address and may use cookies or similar technologies under its own policy. If you turn animations off, YouTube videos load only when you open them."],
+      ["Cookies and similar technologies","This website does not set cookies and has no analytics or advertising tools. It uses your browser’s local storage only to remember your choices: language, animations and sound. They stay on your device until you clear the site data. Fonts and videos are hosted on this site: nothing is loaded from YouTube or other third-party services."],
       ["Your rights","Under the GDPR you can ask to access, correct or delete your data, restrict or object to its processing, and request portability, by writing to the email above. You also have the right to lodge a complaint with the Italian Data Protection Authority (Garante per la protezione dei dati personali)."],
       ["Changes","I may update this policy from time to time. The date of the latest update is shown at the top of this page."]
     ] },
@@ -43,11 +43,6 @@
       ["If the client is in breach","If the contract is terminated because of the client’s breach, I am entitled to the full fee if the work has been completed, or to a proportional part of it, never less than 50% of the total fee."],
       ["Force majeure","If an event beyond our control lasts more than 30 days and either party withdraws, I am paid in proportion to the work performed up to that date."],
       ["How to request","Write to collab.dalvicouple@outlook.com with the project name and the reason for your request."]
-    ] },
-    ai: { h: "Use of AI", s: [
-      ["AI-generated voice","The flight attendant's voice you hear during the flight was generated with artificial intelligence (text-to-speech). It is not a recording of a real person and does not imitate anyone."],
-      ["Why we say it","We want you to know which content is artificial, in line with the transparency principles in Article 50 of Regulation (EU) 2024/1689 (AI Act)."],
-      ["Questions","Write to collab.dalvicouple@outlook.com."]
     ] }
   },
   it: {
@@ -57,9 +52,9 @@
       ["Perché li uso","Per rispondere alla tua richiesta e per eseguire misure precontrattuali richieste da te; per eseguire il contratto, una volta firmato; per adempiere a obblighi fiscali, contabili e di legge; e, se necessario, per accertare o difendere un mio diritto. Non uso i tuoi dati per decisioni automatizzate né per profilazione."],
       ["Basi giuridiche","Esigenze precontrattuali e contrattuali (art. 6, par. 1, lett. b GDPR), obblighi di legge (lett. c) e il mio legittimo interesse a far funzionare il sito e a tutelare i miei diritti (lett. f)."],
       ["Per quanto tempo li conservo","I messaggi che non portano a una collaborazione sono conservati solo per il tempo necessario a gestire la tua richiesta. Per i clienti, i dati sono conservati per il tempo strettamente necessario all’esecuzione del contratto e poi per i periodi previsti dalla normativa fiscale, previdenziale e civile."],
-      ["Chi li riceve","I messaggi arrivano in una casella Outlook (Microsoft). Il sito è ospitato su GitHub Pages (GitHub, società di Microsoft). Alcuni video arrivano da YouTube (Google). I fornitori ricevono solo ciò che serve a fornire il loro servizio e non vendo i tuoi dati. Alcuni fornitori hanno sede fuori dallo Spazio economico europeo, ad esempio negli Stati Uniti: in questi casi i trasferimenti si basano sulle garanzie adottate dai fornitori stessi, come il Data Privacy Framework UE-USA o le clausole contrattuali standard."],
+      ["Chi li riceve","I messaggi arrivano in una casella Outlook (Microsoft). Il sito è ospitato su GitHub Pages (GitHub, società di Microsoft). I fornitori ricevono solo ciò che serve a fornire il loro servizio e non vendo i tuoi dati. Alcuni fornitori hanno sede fuori dallo Spazio economico europeo, ad esempio negli Stati Uniti: in questi casi i trasferimenti si basano sulle garanzie adottate dai fornitori stessi, come il Data Privacy Framework UE-USA o le clausole contrattuali standard."],
       ["Clienti e contratti","Quando firmiamo un contratto, ciascuno di noi agisce come titolare autonomo del trattamento per i dati dell’altra parte, ai sensi del GDPR e del D.Lgs. 196/2003, e li usa solo per il contratto e per gli obblighi di legge."],
-      ["Cookie e tecnologie simili","Questo sito non imposta cookie e non usa strumenti di analisi o pubblicità. Usa la memoria locale del browser solo per ricordare le tue scelte: lingua, animazioni e audio. Restano sul tuo dispositivo finché non cancelli i dati del sito. I font sono ospitati su questo sito. Alcuni video sono incorporati da YouTube in modalità a privacy avanzata e possono partire, senza audio, quando compaiono sullo schermo: in quel momento YouTube riceve il tuo indirizzo IP e può usare cookie o tecnologie simili secondo la propria informativa. Se disattivi le animazioni, i video di YouTube si caricano solo quando li apri."],
+      ["Cookie e tecnologie simili","Questo sito non imposta cookie e non usa strumenti di analisi o pubblicità. Usa la memoria locale del browser solo per ricordare le tue scelte: lingua, animazioni e audio. Restano sul tuo dispositivo finché non cancelli i dati del sito. Font e video sono ospitati su questo sito: non viene caricato nulla da YouTube o da altri servizi esterni."],
       ["I tuoi diritti","Ai sensi del GDPR puoi chiedere accesso, rettifica o cancellazione dei tuoi dati, limitazione od opposizione al trattamento e portabilità, scrivendo all’indirizzo email sopra. Hai inoltre il diritto di presentare reclamo al Garante per la protezione dei dati personali."],
       ["Modifiche","Posso aggiornare questa informativa. La data dell’ultimo aggiornamento è indicata in alto in questa pagina."]
     ] },
@@ -89,11 +84,6 @@
       ["Se è inadempiente il cliente","Se il contratto viene risolto per un inadempimento del cliente, ho diritto all’intero compenso se il lavoro è stato completato, oppure a una parte proporzionale, comunque non inferiore al 50% del compenso totale."],
       ["Forza maggiore","Se un evento fuori dal nostro controllo dura più di 30 giorni e una delle parti recede, ho diritto a un pagamento proporzionale al lavoro svolto fino a quella data."],
       ["Come richiederlo","Scrivi a collab.dalvicouple@outlook.com indicando il nome del progetto e il motivo della richiesta."]
-    ] },
-    ai: { h: "Uso dell'IA", s: [
-      ["Voce generata con l'IA","La voce della hostess che senti durante il volo è stata generata con l'intelligenza artificiale (sintesi vocale). Non è la registrazione di una persona reale e non imita nessuno."],
-      ["Perché lo diciamo","Vogliamo che tu sappia quali contenuti sono artificiali, in linea con i principi di trasparenza dell'articolo 50 del Regolamento (UE) 2024/1689 (AI Act)."],
-      ["Domande","Scrivi a collab.dalvicouple@outlook.com."]
     ] }
   } };
   const main = document.querySelector("main"), land = document.querySelector(".land"), page = document.querySelector(".legal"), body = page.querySelector(".legal__body"); let cur = null, y = 0;
