@@ -34,7 +34,8 @@
   /* Domande: si apre una alla volta. L'altezza della risposta più lunga è già riservata, così foto e resto della pagina non si muovono. */
   const faq = document.querySelector(".faq__list"); let shown = -1;
   const pick = (n) => { shown = n; [...faq.children].forEach((d, i) => { d.classList.toggle("on", i === n); d.querySelector("button").setAttribute("aria-expanded", String(i === n)); }); };
-  const room = () => { const q = [...faq.children]; faq.style.minHeight = q.reduce((h, d) => h + d.querySelector("h3").offsetHeight, 0) + Math.max(0, ...q.map((d) => d.querySelector("p").offsetHeight)) + q.length * 2 + "px"; };
+  const phone = matchMedia("(max-width:860px) and (orientation:portrait)"); // su telefono niente spazio riservato: lasciava un vuoto prima dei contatti
+  const room = () => { if (phone.matches) { faq.style.minHeight = ""; return; } const q = [...faq.children]; faq.style.minHeight = q.reduce((h, d) => h + d.querySelector("h3").offsetHeight, 0) + Math.max(0, ...q.map((d) => d.querySelector("p").offsetHeight)) + q.length * 2 + "px"; };
   if (faq) {
     document.addEventListener("site:lang", () => { faq.replaceChildren(...FAQ[lang].map(([q, a], i) => { const d = document.createElement("div"); d.className = "faq__q"; d.innerHTML = `<h3><button type="button" aria-controls="faq${i}"></button></h3><div class="faq__a" id="faq${i}"><div><p></p></div></div>`; const b = d.querySelector("button"); b.textContent = q; d.querySelector("p").textContent = a; b.addEventListener("click", () => pick(shown === i ? -1 : i)); return d; })); pick(shown); room(); });
     new ResizeObserver(room).observe(document.querySelector(".faq__text")); document.fonts.ready.then(room);

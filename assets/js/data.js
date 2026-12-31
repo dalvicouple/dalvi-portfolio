@@ -3,6 +3,7 @@
            wide = video orizzontale: resta sempre in 16:9, mai ritagliato, con copertina assets/covers/<yt>-wide.jpg. Per gli altri la copertina è assets/covers/<yt>.jpg: quella di YouTube, o quella indicata nell'Excel.
    STOPS:  le tappe, in ordine di volo. show = i video da mostrare all'arrivo (massimo due). slug = indirizzo della pagina del luogo.
    view.dx = su schermi larghi il globo si sposta di tot gradi, per lasciare spazio ai video accanto al segnaposto.
+   up = su telefono i video stanno sopra il segnaposto, perché la rotta arriva da sud.
    Per aggiungere un video basta una riga in VIDEOS: pagina del luogo, sezione Viaggi e pulsanti si aggiornano da soli. */
 const EMAIL = "collab.dalvicouple@outlook.com";
 /* Profili nel piè di pagina: nome, indirizzo, disegno del logo (Simple Icons, CC0). */
@@ -65,9 +66,9 @@ const FAQ = {
 const STOPS = [
   { k: "mu", slug: "mauritius", code: "MRU", en: "Mauritius", it: "Mauritius", lat: -20.25, lon: 57.55, d: 2.9, left: true, show: ["_rJZu27ecjs", "3bbmCQdo1QU"], tone: "dark",
     note: { en: "on island time", it: "a ritmo d'isola" } },
-  { k: "gr", slug: "greece", code: "ATH", en: "Greece", it: "Grecia", lat: 38.4, lon: 23.3, d: 2.65, left: true, view: { dx: 9.4 }, show: ["8dFpSy7TLf0", "IvKkQX0PFmg"], tone: "light",
+  { k: "gr", slug: "greece", code: "ATH", en: "Greece", it: "Grecia", lat: 38.4, lon: 23.3, d: 2.65, left: true, view: { dx: 9.4 }, up: true, show: ["8dFpSy7TLf0", "IvKkQX0PFmg"], tone: "light",
     note: { en: "up at the Acropolis", it: "Acropoli e gyros" } },
-  { k: "cz", slug: "czechia", code: "PRG", en: "Czechia", it: "Cechia", lat: 50.08, lon: 14.44, d: 2.65, show: ["-I5vEig9Q7o"], tone: "dark",
+  { k: "cz", slug: "czechia", code: "PRG", en: "Czechia", it: "Cechia", lat: 50.08, lon: 14.44, d: 2.65, up: true, show: ["-I5vEig9Q7o"], tone: "dark",
     note: { en: "wandering around Prague", it: "a spasso per Praga" } },
   { k: "be", slug: "belgium", code: "BRU", en: "Belgium", it: "Belgio", lat: 50.85, lon: 4.35, d: 2.65, left: true, show: ["YocLyeJ1AKE"], tone: "light",
     note: { en: "waffles first", it: "waffle, waffle e ancora waffle" } },

@@ -30,7 +30,7 @@
     pins.forEach((p) => { p.e.querySelector("span").textContent = p.s[l]; p.e.firstChild.setAttribute("aria-label", p.s[l]); });
     let n = 0; sec.querySelectorAll(".place[data-k=start] h2 > span").forEach((e) => { const w = e.textContent.split(" "); e.replaceChildren(...w.flatMap((x, i) => { const o = document.createElement("i"), s = document.createElement("s"); s.textContent = x; s.style.setProperty("--i", n++); o.append(s); return i < w.length - 1 ? [o, " "] : [o]; })); }); legName = ""; if (at > 0 && at <= N) { inkStamp(STOPS[at - 1], false); setClips(); }
   }
-  function setClips() { // uno o due video del luogo (o della città scelta)
+  function setClips() { room(); // uno o due video del luogo (o della città scelta)
     const s = STOPS[at - 1], vs = (city ? VIDEOS.filter((v) => v.c === city.k) : s.show.map(byId)).slice(0, 2), cards = vs.map((v) => SITE.reel(v, "clip")); stopClips();
     clips.className = "clips on" + (vs.length > 1 ? (vs.some((v) => v.wide) ? " mix" : " duo") : vs[0].wide ? " one-wide" : ""); clips.replaceChildren(...cards); cards.forEach((c) => c.go());
   }
@@ -162,7 +162,23 @@
     size(); sec.classList.add("ready");
   }
   let W = 1, H = 1, tall = false;
-  function size() { if (!stage.clientWidth) return; W = stage.clientWidth; H = stage.clientHeight; tall = H > W || (W <= 860 && H > 500); if (!renderer) return; renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2) * quality); renderer.setSize(W, H, false); camera.aspect = W / H; camera.setViewOffset(W, H, tall ? 0 : -0.07 * W, tall ? 0.13 * H : 0, W, H); wake(); }
+  /* Telefono e tablet in verticale: video, segnaposto e timbro si dividono lo spazio sopra il titolo, senza coprirsi.
+     up = i video stanno sopra e il segnaposto sotto (la rotta arriva da sud); altrimenti segnaposto in alto e video sotto (la rotta arriva da nord).
+     y = altezza del segnaposto sullo schermo (0-1), z = quanto si allontana la Terra. */
+  function plan() {
+    TAPPE.forEach((T) => { T.y = 0.37; T.z = 1; }); if (!tall) return;
+    const pad = sec.querySelector(".bar").offsetLeft, w = W - pad * 2, g = 10;
+    STOPS.forEach((s, i) => {
+      const T = TAPPE[i + 1], top = places.get(s.k).offsetTop, wide = s.show.map(byId).filter((v) => v.wide).length, n = s.show.length, m = (s.m = {});
+      if (s.up) { m.v = Math.min((top - 175) * 0.5625, wide ? (n > 1 ? (w - g) / 2.7778 : w * 0.5625) : w / 2, 250); m.t = 70; const low = m.t + (n > 1 || !wide ? m.v * 16 / 9 : m.v); T.y = (low + Math.max(48, (top - low) * 0.4)) / H; m.st = top - 100; m.sc = 0.7; }
+      else { const zone = clamp(H * (s.k === "it" ? 0.3 : 0.25), 128, s.k === "it" ? 260 : 210); m.v = Math.min((top - 12 - zone) * 0.5625, n > 1 ? (w - g) / 2 : w * 0.5, 250); m.t = top - 12 - m.v * 16 / 9; T.y = (zone * (s.k === "it" ? 0.66 : 0.62)) / H; const beside = n < 2 || s.k === "it"; m.st = beside ? top - 100 : 66; m.sc = clamp(beside ? (w - m.v * n - g * n) / 126 : (zone - 74) / 122, 0, 0.7); if (m.sc < 0.45) m.sc = 0; } // accanto ai video se in alto coprirebbe i nomi
+    });
+    const end = sec.querySelector(".place[data-k=end]"), a = end.offsetTop + end.querySelector("h2").offsetHeight + (H > 640 ? 56 : 34), b = end.offsetTop + end.querySelector(".place__info").offsetTop - 22, E = TAPPE[LAST]; // alla fine: titolo in alto, Terra in mezzo, pulsante sotto
+    E.z = clamp((H * 0.392) / Math.max(60, b - a), 1, 3); E.y = (a + (b - a) * 0.49) / H; stage.style.setProperty("--ey", (E.y * 100).toFixed(1) + "%"); stage.style.setProperty("--ez", E.z.toFixed(3));
+    room();
+  }
+  function room() { const s = STOPS[at - 1]; if (!tall || !s || !s.m) return; const p = (k, v) => stage.style.setProperty(k, v); p("--cv", s.m.v.toFixed(1) + "px"); p("--ct", s.m.t.toFixed(1) + "px"); p("--st", s.m.st.toFixed(1) + "px"); p("--sc", s.m.sc.toFixed(3)); }
+  function size() { if (!stage.clientWidth) return; W = stage.clientWidth; H = stage.clientHeight; tall = H > W || (W <= 860 && H > 500); plan(); if (!renderer) return; renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2) * quality); renderer.setSize(W, H, false); camera.aspect = W / H; camera.setViewOffset(W, H, tall ? 0 : -0.07 * W, tall ? 0.13 * H : 0, W, H); wake(); }
 
   /* ---- Mouse e dito: la Terra si può girare, poi torna al suo posto ---- */
   const hand = { down: false, x: 0, y: 0, lon: 0, lat: 0, t: 0 };
@@ -193,7 +209,7 @@
     // motore: sale al decollo, regge in quota, cala in discesa
     if (at === -1 && travel) SOUND.fly(clamp(t / 0.12) * clamp((1 - t) / 0.16) * (0.95 - 0.35 * clamp((t - 0.3) / 0.3)), 0.25 + 0.75 * clamp(t / 0.3) - 0.6 * clamp((t - 0.62) / 0.38)); else if (!boarding) SOUND.fly(0, 0.2);
 
-    const pos = travel ? { lat: mix(A.geo.lat, B.geo.lat, e), lon: mix(A.geo.lon, B.geo.lon, e) } : A.geo, far = (T) => (tall ? (T.k === "start" || T.k === "end" ? 1.38 : 1.16) : 1), near = mix(far(A), far(B), e);
+    const pos = travel ? { lat: mix(A.geo.lat, B.geo.lat, e), lon: mix(A.geo.lon, B.geo.lon, e) } : A.geo, far = (T) => (tall ? (T.k === "start" || T.k === "end" ? 1.38 : 1.16) : 1), near = mix(far(A) * (A.z || 1), far(B) * (B.z || 1), e);
     const lonOf = (T) => T.view.lon + (tall ? 0 : T.view.dx || 0); let dl = lonOf(B) - lonOf(A); dl = ((dl + 540) % 360) - 180; const w = travel ? mid * 0.35 : 0;
     view.lat = mix(mix(A.view.lat, B.view.lat, e), pos.lat, w); view.lon = mix(lonOf(A) + dl * e, pos.lon, w); view.d = (mix(A.view.d, B.view.d, e) + (travel ? mid * Math.min(1.1, 0.45 + r.om * 0.6) : 0)) * near;
     const still = (at === 0 || at === LAST) && !calm.matches; drift += ((still ? 1 : 0) - drift) * (1 - Math.exp(-dt * 2)); view.lon += Math.sin(now / 5200) * 9 * drift;
@@ -209,6 +225,7 @@
       const u = clamp(e, 0.002, 0.998), p = r.point(u), f = r.point(Math.min(1, u + 0.004)).sub(r.point(Math.max(0, u - 0.004))).normalize(), up = p.clone().normalize(), side = f.clone().cross(up).normalize(); up.crossVectors(side, f);
       const sc = 0.035 * (view.d - 1) * soft(clamp(Math.min(t, 1 - t) * 9 - 0.1)) * (tall ? 0.86 : 1); plane.visible = sc > 0.001; plane.matrixAutoUpdate = false; plane.matrix.makeBasis(side, f, up).scale(tmp.setScalar(Math.max(sc, 0.0001))).setPosition(p.addScaledVector(up, 0.012)); plane.matrixWorldNeedsUpdate = true;
     } else plane.visible = false;
+    if (tall) camera.setViewOffset(W, H, 0, (0.5 - mix(A.y, B.y, e)) * H, W, H);
     camera.updateMatrixWorld(); scene.updateMatrixWorld(true); renderer.render(scene, camera);
     const inIt = at > 0 && at <= N && STOPS[at - 1].k === "it";
     const tags = [], first = (p) => (p.i === at ? 0 : 1); // nomi già scritti: se due si toccano resta solo il primo (la tappa attuale ha la precedenza)
@@ -222,7 +239,7 @@
   let drift = 0; const flat = sec.querySelector(".flat");
 
   /* ---- Avvio: il 3D si scarica quando la sezione si avvicina ---- */
-  document.addEventListener("site:lang", words); words(); arrive(0); ground(0); addEventListener("resize", size); size();
+  document.addEventListener("site:lang", () => { words(); plan(); }); words(); arrive(0); ground(0); addEventListener("resize", size); size(); document.fonts.ready.then(plan);
   document.addEventListener("visibilitychange", wake);
   const globe = () => new IntersectionObserver(([v], o) => {
     if (!v.isIntersecting) return; o.disconnect(); const j = document.createElement("script"); j.src = SITE.base + "js/three-r149.min.js";

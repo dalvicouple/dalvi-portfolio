@@ -113,10 +113,10 @@ p{text-wrap:pretty}[hidden]{display:none!important}
 
 @media (max-width:860px){
   .top nav{display:none}.top{gap:.6rem}.legal{grid-template-columns:1fr}.legal__side{position:static}
-  .contact{padding:47svh var(--pad) 2.5rem}.contact img{width:100%;height:48svh;object-position:50% 18%;-webkit-mask:linear-gradient(#000 60%,transparent);mask:linear-gradient(#000 60%,transparent)}
+  .contact{padding:47svh var(--pad) 2.5rem}.contact::before{display:none}.contact img{right:0;width:100%;height:48svh;object-position:50% 10%;-webkit-mask:linear-gradient(#000 86%,transparent);mask:linear-gradient(#000 86%,transparent)}
   .pass dl>:last-child{display:none}.pass dl{padding:.8rem 1rem .9rem;gap:.5rem .9rem}.pass__stub{padding:.9rem 1rem}.pass__stub i{width:3rem}
   .us{grid-template-columns:1fr;align-content:center;padding-block:calc(var(--head) + 1rem) 4rem}.us__pic{justify-self:stretch;width:100%;height:min(58svh,116vw);aspect-ratio:auto}
-  .faq{grid-template-columns:1fr;gap:2.25rem;padding-block:calc(var(--head) + 1rem) 4rem}.faq>img{width:100%;height:auto;aspect-ratio:1;max-height:44svh;object-position:50% 46%}.faq__a p{padding-right:1rem}
+  .faq{grid-template-columns:1fr;gap:2.25rem;padding-block:calc(var(--head) + 1rem) 2.5rem}.faq>img{width:100%;height:auto;aspect-ratio:1;max-height:44svh;object-position:50% 46%}.faq__a p{padding-right:1rem}
   .foot{padding-top:0;padding-left:var(--pad)}.foot>img{position:relative;width:calc(100% + var(--pad)*2);max-width:none;margin-inline:calc(var(--pad)*-1);height:52svh;margin-bottom:-6rem;-webkit-mask:linear-gradient(#000 45%,transparent);mask:linear-gradient(#000 45%,transparent)}.foot__name .logo{width:min(62vw,20rem)}.foot__cols{gap:2rem;flex-wrap:wrap;justify-content:space-between}
 }
 /* Adattamenti per forma dello schermo */
@@ -125,7 +125,7 @@ p{text-wrap:pretty}[hidden]{display:none!important}
 @media (orientation:landscape) and (max-height:500px) and (min-width:560px){
   .us,.faq{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:2rem;padding-block:var(--head) 2rem}.us h2{font-size:2.6rem}.us__pic{height:calc(100svh - var(--head) - 2rem);min-height:15rem}
   .faq{grid-template-columns:minmax(0,.6fr) minmax(0,1fr);align-items:start}.faq>img{aspect-ratio:3/4;max-height:none;object-position:50% 60%}
-  .contact{padding:var(--head) 45% 2rem var(--pad)}.contact img{width:42%;height:100%;-webkit-mask:linear-gradient(90deg,transparent,#000 20%);mask:linear-gradient(90deg,transparent,#000 20%)}.contact h2{font-size:2.4rem}.contact::before{height:4.5rem;background:linear-gradient(var(--blush),transparent)}
+  .contact{padding:var(--head) 45% 2rem var(--pad)}.contact img{width:42%;height:100%;-webkit-mask:linear-gradient(90deg,transparent,#000 20%);mask:linear-gradient(90deg,transparent,#000 20%)}.contact h2{font-size:2.4rem}.contact::before{display:block;height:4.5rem;background:linear-gradient(var(--blush),transparent)}
 }
 .calm *,.calm *::before,.calm *::after{animation:none!important;transition:none!important}
 /* modalità semplice: via il volo e il biglietto, al loro posto la sezione Viaggi */
